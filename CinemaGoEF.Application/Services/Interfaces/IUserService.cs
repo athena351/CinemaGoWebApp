@@ -6,7 +6,7 @@ public interface IUserService
 {
     Task Register(CreateUserDto userDto);
     Task VerifyRegistration(string email, string code);
-    Task<UserDto?> Login(string email, string password);
+    Task<UserDto?> Login(string username, string password);
     Task<UserDto?> GetUserById(int id);
     Task<ICollection<UserDto>> GetAllUsers();
     Task MakeAdmin(int userId);

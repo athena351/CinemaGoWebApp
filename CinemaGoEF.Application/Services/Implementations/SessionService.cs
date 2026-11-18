@@ -143,10 +143,12 @@ public class SessionService : ISessionService
             throw new NotFoundException("Movie not found.");
         }
 
-        if (sessionDto.Status == SESSION_STATUS.Active)
-        {
-            await CheckSessionOverlap(session.HallId, sessionDto.StartTime, movie.Duration, id);
-        }
+        await CheckSessionOverlap(
+            session.HallId,
+            sessionDto.StartTime,
+            movie.Duration,
+            id
+        );
 
         _mapper.Map(sessionDto, session);
 

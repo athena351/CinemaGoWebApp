@@ -7,9 +7,9 @@ public class Session
 {
     public int Id { get; set; }
     public int MovieId { get; set; }
-    public Movie Movie { get; set; }
+    public Movie Movie { get; set; } = null!;
     public int HallId { get; set; }
-    public Hall Hall { get; set; }
+    public Hall Hall { get; set; } = null!;
     [Required]
     public DateTime StartTime { get; set; }
     [Required]

@@ -49,10 +49,38 @@ public class DataInitializer
 
         ICollection<Seat> seats = await _seatRepository.GetAll();
 
-        if (seats.Count > 0)
+        foreach (Hall hall in halls)
         {
-            return;
+            for (int row = 1; row <= 5; row++)
+            {
+                for (int number = 1; number <= 10; number++)
+                {
+                    bool seatExists = seats.Any(s =>
+                        s.HallId == hall.Id &&
+                        s.Row == row &&
+                        s.Number == number);
+
+                    if (seatExists)
+                    {
+                        continue;
+                    }
+
+                    Seat seat = new Seat
+                    {
+                        HallId = hall.Id,
+                        Row = row,
+                        Number = number,
+                        SeatType = hall.Name == "VIP Hall"
+                            ? SEAT_TYPE.Vip
+                            : SEAT_TYPE.Standard
+                    };
+
+                    await _seatRepository.Add(seat);
+                }
+            }
         }
+
+        await _unitOfWork.SaveChangesAsync();
 
         foreach (Hall hall in halls)
         {

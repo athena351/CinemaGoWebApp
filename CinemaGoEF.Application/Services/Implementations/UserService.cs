@@ -119,15 +119,15 @@ public class UserService : IUserService
         await _unitOfWork.SaveChangesAsync();
     }
 
-    public async Task<UserDto?> Login(string email, string password)
+    public async Task<UserDto?> Login(string username, string password)
     {
         ICollection<User> users = await _userRepository.GetAllUsers();
 
-        User? user = users.FirstOrDefault(u => u.Email.ToLower() == email.ToLower());
+        User? user = users.FirstOrDefault(u => u.Username.ToLower() == username.ToLower());
 
         if (user == null)
         {
-            throw new InvalidOperationException("Invalid email or password.");
+            throw new InvalidOperationException("Invalid username or password.");
         }
 
         if (!user.IsEmailVerified)
@@ -139,7 +139,7 @@ public class UserService : IUserService
 
         if (!passwordCorrect)
         {
-            throw new InvalidOperationException("Invalid email or password.");
+            throw new InvalidOperationException("Invalid username or password.");
         }
 
         return _mapper.Map<UserDto>(user);

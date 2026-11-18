@@ -89,7 +89,12 @@ public class BookingService : IBookingService
             throw new InvalidOperationException("Duplicate seats are not allowed.");
         }
 
-        User user = await _userRepository.GetUserById(bookingDto.UserId);
+        User? user = await _userRepository.GetUserById(bookingDto.UserId);
+
+        if (user == null)
+        {
+            throw new InvalidOperationException("User not found.");
+        }
 
         Session? session = await _sessionRepository.GetSessionById(bookingDto.SessionId);
 
@@ -190,7 +195,12 @@ public class BookingService : IBookingService
             throw new InvalidOperationException("You cannot cancel a booking after the session starts.");
         }
 
-        User user = await _userRepository.GetUserById(userId);
+        User? user = await _userRepository.GetUserById(userId);
+
+        if (user == null)
+        {
+            throw new InvalidOperationException("User not found.");
+        }
 
         ICollection<Ticket> tickets = await _ticketRepository.GetAll();
 
@@ -240,12 +250,35 @@ public class BookingService : IBookingService
             throw new InvalidOperationException("This session has already started.");
         }
 
+        User? user = await _userRepository.GetUserById(booking.UserId);
+
+        if (user == null)
+        {
+            throw new InvalidOperationException("User not found.");
+        }
+
+        ICollection<Ticket> allTickets = await _ticketRepository.GetAll();
+
+        List<Ticket> bookingTickets = allTickets
+            .Where(t => t.BookingId == bookingId && !t.IsRefunded)
+            .ToList();
+
+        foreach (Ticket ticket in bookingTickets)
+        {
+            user.Balance += ticket.Price;
+            ticket.IsRefunded = true;
+
+            await _ticketRepository.Update(ticket);
+        }
+
         booking.Status = BOOKING_STATUS.Cancelled;
 
         await _bookingRepository.UpdateBooking(booking);
+        await _userRepository.UpdateUser(user);
+
         await _unitOfWork.SaveChangesAsync();
     }
-
+    
     public async Task CancelBookingsForSession(int sessionId)
     {
         ICollection<Booking> bookings = await _bookingRepository.GetAllBooking();
@@ -260,7 +293,12 @@ public class BookingService : IBookingService
 
         foreach (Booking booking in sessionBookings)
         {
-            User user = await _userRepository.GetUserById(booking.UserId);
+            User? user = await _userRepository.GetUserById(booking.UserId);
+
+            if (user == null)
+            {
+                throw new InvalidOperationException("User not found.");
+            }
 
             List<Ticket> bookingTickets = allTickets
                 .Where(t => t.BookingId == booking.Id && !t.IsRefunded)

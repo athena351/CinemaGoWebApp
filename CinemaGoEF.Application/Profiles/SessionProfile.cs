@@ -10,8 +10,10 @@ public class SessionProfile : Profile
     {
         CreateMap<Session, SessionDto>();
         CreateMap<SessionDto, Session>();
+
         CreateMap<CreateSessionDto, Session>();
         CreateMap<Session, CreateSessionDto>();
+
         CreateMap<UpdateSessionDto, Session>();
         CreateMap<Session, UpdateSessionDto>();
     }

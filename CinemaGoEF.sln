@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CinemaGoEF.Infrastructure",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CInemaGoEF.UI", "CInemaGoEF.UI\CInemaGoEF.UI.csproj", "{65F03BF2-9D74-451F-94EF-3B82BDA7A3BA}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CinemaGoEF.Tests", "CinemaGoEF.Tests\CinemaGoEF.Tests.csproj", "{FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +32,9 @@ Global
 		{65F03BF2-9D74-451F-94EF-3B82BDA7A3BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{65F03BF2-9D74-451F-94EF-3B82BDA7A3BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{65F03BF2-9D74-451F-94EF-3B82BDA7A3BA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

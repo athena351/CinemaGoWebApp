@@ -16,12 +16,18 @@ public class TicketRepository : ITicketRepository
 
     public async Task<ICollection<Ticket>> GetAll()
     {
-        return await _context.Set<Ticket>().ToListAsync();
+        return await _context.Set<Ticket>()
+            .Include(t => t.Booking)
+            .Include(t => t.Seat)
+            .ToListAsync();
     }
 
     public async Task<Ticket?> GetById(int ticketId)
     {
-        return await _context.Set<Ticket>().FindAsync(ticketId);
+        return await _context.Set<Ticket>()
+            .Include(t => t.Booking)
+            .Include(t => t.Seat)
+            .FirstOrDefaultAsync(t => t.Id == ticketId);
     }
 
     public async Task Add(Ticket ticket)

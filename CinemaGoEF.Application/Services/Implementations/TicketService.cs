@@ -100,7 +100,12 @@ public class TicketService : ITicketService
             throw new InvalidOperationException("Session has already started.");
         }
         
-        User user = await _userRepository.GetUserById(userId);
+        User? user = await _userRepository.GetUserById(userId);
+
+        if (user == null)
+        {
+            throw new InvalidOperationException("User not found.");
+        }
         
         if (booking.Seats.Count == 0)
         {
@@ -156,7 +161,12 @@ public class TicketService : ITicketService
 
         if (promoCode != null && promoCode.Trim().ToUpper() == "CINEMA26")
         {
-            totalPrice = totalPrice * 0.80m;
+            foreach (Ticket ticket in newTickets)
+            {
+                ticket.Price = Math.Round(ticket.Price * 0.80m, 2);
+            }
+
+            totalPrice = newTickets.Sum(t => t.Price);
         }
 
         if (user.Balance < totalPrice)

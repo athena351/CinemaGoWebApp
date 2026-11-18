@@ -8,7 +8,7 @@ public static class DataPath
 
         while (directory != null)
         {
-            string path = Path.Combine(directory.FullName, "CinemaGo.Infrastructure"
+            string path = Path.Combine(directory.FullName, "CinemaGoEF.Infrastructure"
             );
 
             if (Directory.Exists(path))
@@ -19,7 +19,7 @@ public static class DataPath
             directory = directory.Parent;
         }
 
-        throw new DirectoryNotFoundException("CinemaGo.Infrastructure folder was not found."
+        throw new DirectoryNotFoundException("CinemaGoEF.Infrastructure folder was not found."
         );
     }
 

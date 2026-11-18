@@ -16,12 +16,18 @@ public class SessionRepository : ISessionRepository
 
     public async Task<ICollection<Session>> GetAllSessions()
     {
-        return await _context.Sessions.ToListAsync();
+        return await _context.Sessions
+            .Include(s => s.Movie)
+            .Include(s => s.Hall)
+            .ToListAsync();
     }
 
     public async Task<Session?> GetSessionById(int sessionId)
     {
-        return await _context.Sessions.FindAsync(sessionId);
+        return await _context.Sessions
+            .Include(s => s.Movie)
+            .Include(s => s.Hall)
+            .FirstOrDefaultAsync(s => s.Id == sessionId);
     }
 
     public async Task AddSession(Session session)

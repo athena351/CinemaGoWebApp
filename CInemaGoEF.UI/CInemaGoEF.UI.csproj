@@ -14,6 +14,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <PackageReference Include="AutoMapper" Version="17.0.0" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -24,12 +25,15 @@
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
       <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.0-rc.3.26522.148" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.15" />
+      <PackageReference Include="Spectre.Console" Version="0.57.3-alpha.0.31" />
     </ItemGroup>
 
     <ItemGroup>
-      <None Update="appSettings.json">
+      <None Remove="appSettings.json" />
+      <Content Include="appSettings.json">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </None>
+      </Content>
     </ItemGroup>
 
 </Project>

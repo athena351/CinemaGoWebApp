@@ -17,14 +17,26 @@ public class BookingRepository : IBookingRepository
     public async Task<ICollection<Booking>> GetAllBooking()
     {
         return await _context.Bookings
+            .Include(b => b.User)
+            .Include(b => b.Session)
+            .ThenInclude(s => s.Movie)
+            .Include(b => b.Session)
+            .ThenInclude(s => s.Hall)
             .Include(b => b.Seats)
+            .Include(b => b.Tickets)
             .ToListAsync();
     }
 
     public async Task<Booking?> GetBookingById(int bookingId)
     {
         return await _context.Bookings
+            .Include(b => b.User)
+            .Include(b => b.Session)
+            .ThenInclude(s => s.Movie)
+            .Include(b => b.Session)
+            .ThenInclude(s => s.Hall)
             .Include(b => b.Seats)
+            .Include(b => b.Tickets)
             .FirstOrDefaultAsync(b => b.Id == bookingId);
     }
 

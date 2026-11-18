@@ -8,7 +8,9 @@ public class TicketProfile : Profile
 {
     public TicketProfile()
     {
-        CreateMap<Ticket, TicketDto>();
+        CreateMap<Ticket, TicketDto>()
+            .Include<StandardTicket, TicketDto>()
+            .Include<VipTicket, TicketDto>();
 
         CreateMap<StandardTicket, TicketDto>();
         CreateMap<VipTicket, TicketDto>();

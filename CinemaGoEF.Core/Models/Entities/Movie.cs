@@ -10,10 +10,10 @@ public class Movie
     public string Title { get; set; } = string.Empty;
     [Required]
     [MaxLength(150)]
-    public string Director { get; set; }
-    public string Genre { get; set; }
+    public string Director { get; set; } = string.Empty;
+    public string Genre { get; set; } = string.Empty;
     [Required]
-    [Range(0, 500)]
+    [Range(1, 500)]
     public int Duration { get; set; }
     [Required]
     [Range(0, 100)]

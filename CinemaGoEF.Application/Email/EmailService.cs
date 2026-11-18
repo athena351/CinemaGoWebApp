@@ -20,17 +20,17 @@ public class EmailService : IEmailService
         var smtpSender = _configuration["EmailSettings:Sender"];
         var smtpPassword = _configuration["EmailSettings:Password"];
         
-        SmtpClient client = new SmtpClient(smtpServer, smtpPort);
+        using SmtpClient client = new SmtpClient(smtpServer, smtpPort);
         client.EnableSsl =  true;
         client.Credentials = new System.Net.NetworkCredential(smtpSender, smtpPassword);
         
-        MailMessage mail = new MailMessage();
+        using MailMessage mail = new MailMessage();
         mail.From = new MailAddress(smtpSender);
         mail.To.Add(sendTo);
         mail.Subject = subject;
         mail.Body = body;
         mail.IsBodyHtml = true;
         
-        client.Send(mail);
+        await client.SendMailAsync(mail);
     }
 }

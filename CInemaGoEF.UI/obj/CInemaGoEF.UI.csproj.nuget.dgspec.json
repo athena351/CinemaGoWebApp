@@ -1101,6 +1101,10 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
+            "AutoMapper": {
+              "target": "Package",
+              "version": "[17.0.0, )"
+            },
             "Microsoft.EntityFrameworkCore.Design": {
               "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
               "suppressParent": "All",
@@ -1120,6 +1124,14 @@
             "Microsoft.Extensions.Configuration": {
               "target": "Package",
               "version": "[11.0.0-rc.3.26522.148, )"
+            },
+            "Microsoft.Extensions.Configuration.Json": {
+              "target": "Package",
+              "version": "[10.0.15, )"
+            },
+            "Spectre.Console": {
+              "target": "Package",
+              "version": "[0.57.3-alpha.0.31, )"
             }
           },
           "imports": [

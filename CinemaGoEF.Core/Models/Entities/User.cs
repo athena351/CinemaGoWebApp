@@ -8,14 +8,14 @@ public class User
     public int Id { get; set; }
     [Required]
     [MaxLength(100)]
-    public string Username { get; set; }
+    public string Username { get; set; } = string.Empty;
     [Required]
     [MaxLength(200)]
     [EmailAddress]
-    public string Email { get; set; }
+    public string Email { get; set; } = string.Empty;
     [Required]
     [MaxLength(300)]
-    public string Password { get; set; }
+    public string Password { get; set; } = string.Empty;
     [Required]
     public decimal Balance { get; set; } = 0;
     public USER_ROLE Role { get; set; } = USER_ROLE.Customer;
