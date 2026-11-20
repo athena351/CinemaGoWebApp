@@ -1,3 +1,4 @@
+using CinemaGoEF.Core.Exceptions;
 using Spectre.Console;
 
 namespace CinemaGoEF.UI.Helpers;
@@ -8,12 +9,23 @@ public class ExceptionHandler
     {
         AnsiConsole.WriteLine();
 
-        AnsiConsole.Write(
-            new Panel(Markup.Escape(exception.Message))
-                .Header("[bold red]ERROR[/]")
-                .Border(BoxBorder.Rounded)
-                .BorderStyle(new Style(ConsoleTheme.Error))
-                .Padding(1, 1));
+        if (exception is CinemaGoException)
+        {
+            AnsiConsole.Write(
+                new Panel(Markup.Escape(exception.Message))
+                    .Header("[bold red]CINEMA ERROR[/]")
+                    .Border(BoxBorder.Rounded)
+                    .BorderStyle(new Style(ConsoleTheme.Error))
+                    .Padding(1, 1));
+        }
+        else
+        {
+            AnsiConsole.Write(new Panel("[red]An unexpected error occurred.[/]\n\n" + Markup.Escape(exception.Message))
+                    .Header("[bold red]ERROR[/]")
+                    .Border(BoxBorder.Rounded)
+                    .BorderStyle(new Style(ConsoleTheme.Error))
+                    .Padding(1, 1));
+        }
 
         AnsiConsole.WriteLine();
         AnsiConsole.MarkupLine("[grey]Press any key to continue...[/]");

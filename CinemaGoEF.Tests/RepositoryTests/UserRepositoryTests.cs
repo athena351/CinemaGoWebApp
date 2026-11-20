@@ -1,4 +1,3 @@
-
 using CinemaGoEF.Core.Enums;
 using CinemaGoEF.Core.Models.Entities;
 using CinemaGoEF.Infrastructure.Data;
@@ -7,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Xunit;
 using Assert = Xunit.Assert;
 
-namespace CinemaGoEF.Tests;
+namespace CinemaGoEF.Tests.RepositoryTests;
 
 public class UserRepositoryTests
 {

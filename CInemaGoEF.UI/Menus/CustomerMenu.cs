@@ -20,6 +20,8 @@ public class CustomerMenu
     private readonly IBookingService _bookingService;
     private readonly ITicketService _ticketService;
     private readonly ISeatRepository _seatRepository;
+    private readonly IHallRepository _hallRepository;
+    private readonly ExceptionHandler _exceptionHandler;
 
     private UserDto _user = null!;
 
@@ -29,7 +31,9 @@ public class CustomerMenu
         ISessionService sessionService,
         IBookingService bookingService,
         ITicketService ticketService,
-        ISeatRepository seatRepository)
+        ISeatRepository seatRepository,
+        IHallRepository hallRepository,
+        ExceptionHandler exceptionHandler)
     {
         _userService = userService;
         _movieService = movieService;
@@ -37,36 +41,36 @@ public class CustomerMenu
         _bookingService = bookingService;
         _ticketService = ticketService;
         _seatRepository = seatRepository;
+        _hallRepository = hallRepository;
+        _exceptionHandler = exceptionHandler;
     }
 
     public async Task Show(UserDto user)
     {
         _user = user;
 
-        bool isRunning = true;
-
-        while (isRunning)
+        while (true)
         {
-            ConsoleTheme.ShowTitle("CinemaGo");
-
-            string choice = AnsiConsole.Prompt(
-                new SelectionPrompt<string>()
-                    .Title($"[mediumpurple]Welcome, {Markup.Escape(_user.Username)}![/]")
-                    .HighlightStyle(ConsoleTheme.PrimaryStyle())
-                    .AddChoices(
-                        "View Movies",
-                        "Search Movies",
-                        "View Sessions",
-                        "Most Popular Movie",
-                        "Book Seats",
-                        "My Balance",
-                        "My Bookings",
-                        "Cancel Booking",
-                        "Buy Ticket",
-                        "Logout"));
-
             try
             {
+                ConsoleTheme.ShowTitle("CinemaGo");
+
+                string choice = AnsiConsole.Prompt(new SelectionPrompt<string>()
+                        .Title($"[bold #D8B4FE]Welcome, {Markup.Escape(_user.Username)}![/]")
+                        .PageSize(10)
+                        .HighlightStyle(ConsoleTheme.PrimaryStyle())
+                        .AddChoices(
+                            "View Movies",
+                            "Search Movies",
+                            "View Sessions",
+                            "Most Popular Movie",
+                            "Book Seats",
+                            "My Balance",
+                            "My Bookings",
+                            "Cancel Booking",
+                            "Buy Ticket",
+                            "Logout"));
+
                 switch (choice)
                 {
                     case "View Movies":
@@ -94,7 +98,7 @@ public class CustomerMenu
                         break;
 
                     case "My Bookings":
-                        await MyBookings();
+                        await ViewMyBookings();
                         break;
 
                     case "Cancel Booking":
@@ -106,14 +110,12 @@ public class CustomerMenu
                         break;
 
                     case "Logout":
-                        isRunning = false;
-                        break;
+                        return;
                 }
             }
-            catch (Exception ex)
+            catch (Exception exception)
             {
-                ConsoleTheme.ShowError(ex.Message);
-                ConsoleTheme.Pause();
+                await _exceptionHandler.Handle(exception);
             }
         }
     }
@@ -124,36 +126,15 @@ public class CustomerMenu
 
         ICollection<MovieDto> movies = await _movieService.GetAllMovies();
 
-        if (!movies.Any())
+        if (movies.Count == 0)
         {
-            AnsiConsole.MarkupLine("[yellow]No movies found.[/]");
+            AnsiConsole.MarkupLine("[yellow]There are no movies available.[/]");
             ConsoleTheme.Pause();
             return;
         }
 
-        Table table = new Table()
-            .Border(TableBorder.Rounded)
-            .BorderColor(ConsoleTheme.Primary);
+        ShowMoviesTable(movies);
 
-        table.AddColumn("ID");
-        table.AddColumn("Title");
-        table.AddColumn("Director");
-        table.AddColumn("Genre");
-        table.AddColumn("Duration");
-        table.AddColumn("Age");
-
-        foreach (MovieDto movie in movies)
-        {
-            table.AddRow(
-                movie.Id.ToString(),
-                Markup.Escape(movie.Title),
-                Markup.Escape(movie.Director),
-                Markup.Escape(movie.Genre),
-                movie.Duration.ToString(),
-                movie.AgeRating.ToString());
-        }
-
-        AnsiConsole.Write(table);
         ConsoleTheme.Pause();
     }
 
@@ -161,28 +142,55 @@ public class CustomerMenu
     {
         ConsoleTheme.ShowTitle("Search Movies");
 
-        string search = AnsiConsole.Ask<string>("Movie title, director or genre:");
+        string searchString = AnsiConsole.Ask<string>("[bold white]Movie title or director (leave empty to skip):[/]");
 
-        ICollection<MovieDto> movies =
-            await _movieService.SearchMovies(search, null, null, null);
+        string genre = AnsiConsole.Ask<string>("[bold white]Genre (leave empty to skip):[/]");
 
-        if (!movies.Any())
+        string maxDurationText = AnsiConsole.Ask<string>("[bold white]Maximum duration in minutes (leave empty to skip):[/]");
+
+        string ageRatingText = AnsiConsole.Ask<string>("[bold white]Age rating (leave empty to skip):[/]");
+
+        int? maxDuration = null;
+        int? ageRating = null;
+
+        if (!string.IsNullOrWhiteSpace(maxDurationText))
+        {
+            maxDuration = int.Parse(maxDurationText);
+        }
+
+        if (!string.IsNullOrWhiteSpace(ageRatingText))
+        {
+            ageRating = int.Parse(ageRatingText);
+        }
+
+        ICollection<MovieDto> movies = await _movieService.SearchMovies(
+            string.IsNullOrWhiteSpace(searchString) ? null : searchString,
+            string.IsNullOrWhiteSpace(genre) ? null : genre, maxDuration, ageRating);
+
+        if (movies.Count == 0)
         {
             AnsiConsole.MarkupLine("[yellow]No matching movies found.[/]");
             ConsoleTheme.Pause();
             return;
         }
 
-        Table table = new Table()
-            .Border(TableBorder.Rounded)
-            .BorderColor(ConsoleTheme.Primary);
+        ShowMoviesTable(movies);
 
-        table.AddColumn("ID");
-        table.AddColumn("Title");
-        table.AddColumn("Director");
-        table.AddColumn("Genre");
-        table.AddColumn("Duration");
-        table.AddColumn("Age");
+        ConsoleTheme.Pause();
+    }
+
+    private void ShowMoviesTable(ICollection<MovieDto> movies)
+    {
+        Table table = new Table().Border(TableBorder.Rounded).BorderStyle(new Style(ConsoleTheme.Primary));
+
+        table.ShowRowSeparators = true;
+
+        table.AddColumn("[bold #D8B4FE]ID[/]");
+        table.AddColumn("[bold #D8B4FE]Title[/]");
+        table.AddColumn("[bold #D8B4FE]Director[/]");
+        table.AddColumn("[bold #D8B4FE]Genre[/]");
+        table.AddColumn("[bold #D8B4FE]Duration[/]");
+        table.AddColumn("[bold #D8B4FE]Age Rating[/]");
 
         foreach (MovieDto movie in movies)
         {
@@ -191,61 +199,125 @@ public class CustomerMenu
                 Markup.Escape(movie.Title),
                 Markup.Escape(movie.Director),
                 Markup.Escape(movie.Genre),
-                movie.Duration.ToString(),
+                movie.Duration + " min",
                 movie.AgeRating.ToString());
         }
 
         AnsiConsole.Write(table);
-        ConsoleTheme.Pause();
     }
 
-    private async Task ViewSessions()
+
+private async Task ViewSessions()
+{
+    ConsoleTheme.ShowTitle("Sessions");
+
+    ICollection<MovieDto> movies = await _movieService.GetAllMovies();
+
+    if (movies.Count == 0)
     {
-        ConsoleTheme.ShowTitle("Sessions");
+        AnsiConsole.MarkupLine("[yellow]There are no movies available.[/]");
+        ConsoleTheme.Pause();
+        return;
+    }
 
-        ICollection<SessionDto> sessions = await _sessionService.GetAllSessions();
+    string filterChoice = AnsiConsole.Prompt(new SelectionPrompt<string>()
+            .Title("[bold white]Filter sessions:[/]")
+            .HighlightStyle(ConsoleTheme.PrimaryStyle())
+            .AddChoices("All Sessions", "By Movie", "By Date"));
 
-        ICollection<MovieDto> movies = await _movieService.GetAllMovies();
+    int? movieId = null;
+    DateTime? date = null;
 
-        Table table = new Table()
-            .Border(TableBorder.Rounded)
-            .BorderColor(ConsoleTheme.Primary);
+    if (filterChoice == "By Movie")
+    {
+        List<string> choices = new List<string>();
 
-        table.AddColumn("ID");
-        table.AddColumn("Movie");
-        table.AddColumn("Hall");
-        table.AddColumn("Date");
-        table.AddColumn("Standard");
-        table.AddColumn("VIP");
-        table.AddColumn("Status");
-
-        foreach (SessionDto session in sessions)
+        foreach (MovieDto movie in movies)
         {
-            MovieDto? movie = movies.FirstOrDefault(m => m.Id == session.MovieId);
-
-            table.AddRow(
-                session.Id.ToString(),
-                movie == null ? "Unknown" : Markup.Escape(movie.Title),
-                session.HallId.ToString(),
-                session.StartTime.ToString("dd.MM.yyyy HH:mm"),
-                session.StandardPrice.ToString("0.00"),
-                session.VipPrice.ToString("0.00"),
-                session.Status.ToString());
+            choices.Add($"{movie.Title} | ID: {movie.Id}");
         }
 
-        AnsiConsole.Write(table);
-        ConsoleTheme.Pause();
+        string selectedChoice = AnsiConsole.Prompt(new SelectionPrompt<string>()
+                .Title("[bold white]Choose a movie:[/]")
+                .HighlightStyle(ConsoleTheme.PrimaryStyle())
+                .AddChoices(choices));
+
+        int selectedIndex = choices.IndexOf(selectedChoice);
+        movieId = movies.ElementAt(selectedIndex).Id;
     }
+    else if (filterChoice == "By Date")
+    {
+        date = AnsiConsole.Ask<DateTime>("[bold white]Enter date (yyyy-MM-dd):[/]");
+    }
+
+    ICollection<SessionDto> sessions = await _sessionService.FilterSessions(movieId, date);
+
+    ICollection<Hall> halls = await _hallRepository.GetAll();
+
+    if (sessions.Count == 0)
+    {
+        AnsiConsole.MarkupLine("[yellow]No sessions found.[/]");
+        ConsoleTheme.Pause();
+        return;
+    }
+
+    Table table = new Table().Border(TableBorder.Rounded).BorderStyle(new Style(ConsoleTheme.Primary));
+
+    table.ShowRowSeparators = true;
+
+    table.AddColumn("[bold #D8B4FE]ID[/]");
+    table.AddColumn("[bold #D8B4FE]Movie[/]");
+    table.AddColumn("[bold #D8B4FE]Hall[/]");
+    table.AddColumn("[bold #D8B4FE]Date[/]");
+    table.AddColumn("[bold #D8B4FE]Time[/]");
+    table.AddColumn("[bold #D8B4FE]Standard[/]");
+    table.AddColumn("[bold #D8B4FE]VIP[/]");
+    table.AddColumn("[bold #D8B4FE]Available Seats[/]");
+
+    foreach (SessionDto session in sessions)
+    {
+        MovieDto? movie = movies.FirstOrDefault(item => item.Id == session.MovieId);
+
+        Hall? hall = halls.FirstOrDefault(item => item.Id == session.HallId);
+
+        ICollection<Seat> allSeats = await _seatRepository.GetAll();
+
+        int totalSeats = allSeats.Count(seat => seat.HallId == session.HallId);
+
+        ICollection<BookingDto> bookings = await _bookingService.GetSessionBookings(session.Id);
+
+        HashSet<int> occupiedSeatIds = bookings
+            .Where(booking => booking.Status == BOOKING_STATUS.Confirmed)
+            .SelectMany(booking => booking.SeatIds)
+            .ToHashSet();
+
+        int availableSeats = totalSeats - occupiedSeatIds.Count;
+
+        table.AddRow(
+            session.Id.ToString(),
+            Markup.Escape(movie?.Title ?? "Unknown"),
+            Markup.Escape(hall?.Name ?? "Unknown"),
+            session.StartTime.ToString("dd.MM.yyyy"),
+            session.StartTime.ToString("HH:mm"),
+            session.StandardPrice.ToString("0.00"),
+            session.VipPrice.ToString("0.00"),
+            availableSeats.ToString());
+    }
+
+    AnsiConsole.Write(table);
+
+    ConsoleTheme.Pause();
+}
+
 
     private async Task MostPopularMovie()
     {
         ConsoleTheme.ShowTitle("Most Popular Movie");
 
         ICollection<SessionDto> sessions = await _sessionService.GetAllSessions();
-
         ICollection<MovieDto> movies = await _movieService.GetAllMovies();
 
-        if (!sessions.Any() || !movies.Any())
+        if (sessions.Count == 0 || movies.Count == 0)
         {
             AnsiConsole.MarkupLine("[yellow]No movie data found.[/]");
             ConsoleTheme.Pause();
@@ -258,42 +330,38 @@ public class CustomerMenu
         {
             ICollection<BookingDto> bookings = await _bookingService.GetSessionBookings(session.Id);
 
-            int count = bookings.Count(
-                b => b.Status == BOOKING_STATUS.Confirmed);
+            int confirmedCount = bookings.Count(booking => booking.Status == BOOKING_STATUS.Confirmed);
 
             if (movieBookings.ContainsKey(session.MovieId))
             {
-                movieBookings[session.MovieId] += count;
+                movieBookings[session.MovieId] += confirmedCount;
             }
             else
             {
-                movieBookings[session.MovieId] = count;
+                movieBookings.Add(session.MovieId, confirmedCount);
             }
         }
 
-        KeyValuePair<int, int> popular = movieBookings
-            .OrderByDescending(x => x.Value)
-            .First();
+        KeyValuePair<int, int> popularMovie = movieBookings.OrderByDescending(item => item.Value).First();
 
-        MovieDto? movieResult = movies.FirstOrDefault(m => m.Id == popular.Key);
+        MovieDto? movie = movies.FirstOrDefault(item => item.Id == popularMovie.Key);
 
-        if (movieResult == null)
+        if (movie == null || popularMovie.Value == 0)
         {
-            AnsiConsole.MarkupLine("[yellow]No popular movie found.[/]");
+            AnsiConsole.MarkupLine("[yellow]There are no bookings yet.[/]");
+            ConsoleTheme.Pause();
+            return;
         }
-        else
-        {
-            Panel panel = new Panel(
-                $"[white]Movie:[/] [mediumpurple]{Markup.Escape(movieResult.Title)}[/]\n" +
-                $"[white]Bookings:[/] [green]{popular.Value}[/]")
-            {
-                Border = BoxBorder.Rounded,
-                BorderStyle = new Style(ConsoleTheme.Primary),
-                Header = new PanelHeader(" Most Popular Movie ")
-            };
 
-            AnsiConsole.Write(panel);
-        }
+        AnsiConsole.Write(new Panel(
+                $"[bold white]Movie:[/] [bold #D8B4FE]{Markup.Escape(movie.Title)}[/]\n\n" +
+                $"[bold white]Director:[/] {Markup.Escape(movie.Director)}\n\n" +
+                $"[bold white]Genre:[/] {Markup.Escape(movie.Genre)}\n\n" +
+                $"[bold white]Bookings:[/] [green]{popularMovie.Value}[/]")
+                .Header("[bold #D8B4FE]Most Popular Movie[/]")
+                .Border(BoxBorder.Rounded)
+                .BorderStyle(new Style(ConsoleTheme.Primary))
+                .Padding(2, 1));
 
         ConsoleTheme.Pause();
     }
@@ -305,11 +373,11 @@ public class CustomerMenu
         ICollection<SessionDto> sessions = await _sessionService.GetAllSessions();
 
         List<SessionDto> activeSessions = sessions
-            .Where(s => s.Status == SESSION_STATUS.Active && s.StartTime > DateTime.Now)
-            .OrderBy(s => s.StartTime)
+            .Where(session => session.Status == SESSION_STATUS.Active && session.StartTime > DateTime.Now)
+            .OrderBy(session => session.StartTime)
             .ToList();
 
-        if (!activeSessions.Any())
+        if (activeSessions.Count == 0)
         {
             AnsiConsole.MarkupLine("[yellow]No available sessions.[/]");
             ConsoleTheme.Pause();
@@ -317,26 +385,26 @@ public class CustomerMenu
         }
 
         ICollection<MovieDto> movies = await _movieService.GetAllMovies();
+        ICollection<Hall> halls = await _hallRepository.GetAll();
 
-        Table table = new Table()
-            .Border(TableBorder.Rounded)
-            .BorderColor(ConsoleTheme.Primary);
+        Table table = new Table().Border(TableBorder.Rounded).BorderStyle(new Style(ConsoleTheme.Primary));
 
-        table.AddColumn("ID");
-        table.AddColumn("Movie");
-        table.AddColumn("Hall");
-        table.AddColumn("Start Time");
-        table.AddColumn("Standard");
-        table.AddColumn("VIP");
+        table.AddColumn("[bold #D8B4FE]ID[/]");
+        table.AddColumn("[bold #D8B4FE]Movie[/]");
+        table.AddColumn("[bold #D8B4FE]Hall[/]");
+        table.AddColumn("[bold #D8B4FE]Start Time[/]");
+        table.AddColumn("[bold #D8B4FE]Standard[/]");
+        table.AddColumn("[bold #D8B4FE]VIP[/]");
 
         foreach (SessionDto session in activeSessions)
         {
             MovieDto? movie = movies.FirstOrDefault(m => m.Id == session.MovieId);
+            Hall? hall = halls.FirstOrDefault(h => h.Id == session.HallId);
 
             table.AddRow(
                 session.Id.ToString(),
-                movie == null ? "Unknown" : Markup.Escape(movie.Title),
-                session.HallId.ToString(),
+                Markup.Escape(movie?.Title ?? "Unknown"),
+                Markup.Escape(hall?.Name ?? "Unknown"),
                 session.StartTime.ToString("dd.MM.yyyy HH:mm"),
                 session.StandardPrice.ToString("0.00"),
                 session.VipPrice.ToString("0.00"));
@@ -344,13 +412,22 @@ public class CustomerMenu
 
         AnsiConsole.Write(table);
 
-        int sessionId = AnsiConsole.Ask<int>("Enter session ID:");
+        int sessionId = AnsiConsole.Ask<int>("[bold white]Enter session ID:[/]");
 
-        SessionDto? selectedSession = activeSessions.FirstOrDefault(s => s.Id == sessionId);
+        SessionDto? selectedSession = activeSessions.FirstOrDefault(session => session.Id == sessionId);
 
         if (selectedSession == null)
         {
-            ConsoleTheme.ShowError("Invalid session ID.");
+            AnsiConsole.MarkupLine("[red]Invalid session ID.[/]");
+            ConsoleTheme.Pause();
+            return;
+        }
+
+        Hall? selectedHall = halls.FirstOrDefault(hall => hall.Id == selectedSession.HallId);
+
+        if (selectedHall == null)
+        {
+            AnsiConsole.MarkupLine("[red]Hall not found.[/]");
             ConsoleTheme.Pause();
             return;
         }
@@ -358,189 +435,256 @@ public class CustomerMenu
         ICollection<Seat> allSeats = await _seatRepository.GetAll();
 
         List<Seat> seats = allSeats
-            .Where(s => s.HallId == selectedSession.HallId)
-            .OrderBy(s => s.Row)
-            .ThenBy(s => s.Number)
+            .Where(seat => seat.HallId == selectedSession.HallId)
+            .OrderBy(seat => seat.Row)
+            .ThenBy(seat => seat.Number)
             .ToList();
 
-        if (!seats.Any())
+        if (seats.Count == 0)
         {
-            ConsoleTheme.ShowError("No seats found for this hall.");
+            AnsiConsole.MarkupLine("[yellow]No seats found for this hall.[/]");
             ConsoleTheme.Pause();
             return;
         }
 
-        ICollection<BookingDto> bookings = await _bookingService.GetSessionBookings(sessionId);
+        ICollection<BookingDto> bookings =
+            await _bookingService.GetSessionBookings(sessionId);
 
         HashSet<int> occupiedSeatIds = bookings
-            .Where(b => b.Status == BOOKING_STATUS.Confirmed)
-            .SelectMany(b => b.SeatIds)
+            .Where(booking => booking.Status == BOOKING_STATUS.Confirmed)
+            .SelectMany(booking => booking.SeatIds)
             .ToHashSet();
 
-        List<int> selectedSeatIds = SelectSeats(seats, occupiedSeatIds);
+        List<Seat> availableSeats = seats
+            .Where(seat => !occupiedSeatIds.Contains(seat.Id))
+            .ToList();
 
-        if (!selectedSeatIds.Any())
+        if (availableSeats.Count == 0)
         {
-            ConsoleTheme.ShowError("No seats selected.");
+            AnsiConsole.MarkupLine("[yellow]All seats are occupied.[/]");
             ConsoleTheme.Pause();
             return;
         }
 
-        CreateBookingDto booking = new CreateBookingDto
+        List<int> selectedSeatIds = SelectSeats(seats, availableSeats, occupiedSeatIds, selectedSession);
+
+        if (selectedSeatIds.Count == 0)
+        {
+            return;
+        }
+
+        MovieDto? selectedMovie = await _movieService.GetMovieById(selectedSession.MovieId);
+
+        AnsiConsole.Clear();
+
+        AnsiConsole.Write(new Rule("[bold]Confirm Booking[/]").RuleStyle("purple"));
+
+        AnsiConsole.WriteLine();
+
+        AnsiConsole.Write(new Panel(
+                $"[bold white]Movie:[/] {Markup.Escape(selectedMovie?.Title ?? "Unknown")}\n\n" +
+                $"[bold white]Hall:[/] {Markup.Escape(selectedHall.Name)}\n\n" +
+                $"[bold white]Date:[/] {selectedSession.StartTime:dd.MM.yyyy}\n\n" +
+                $"[bold white]Time:[/] {selectedSession.StartTime:HH:mm}\n\n" +
+                $"[bold white]Seats:[/] {selectedSeatIds.Count}")
+                .Header("[bold #D8B4FE]Booking Summary[/]")
+                .Border(BoxBorder.Rounded)
+                .BorderStyle(new Style(ConsoleTheme.Primary))
+                .Padding(2, 1));
+
+        AnsiConsole.WriteLine();
+
+        bool confirm = AnsiConsole.Confirm("[bold]Do you want to confirm this booking?[/]");
+
+        if (!confirm)
+        {
+            return;
+        }
+
+        CreateBookingDto bookingDto = new CreateBookingDto
         {
             UserId = _user.Id,
-            SessionId = selectedSession.Id,
+            SessionId = sessionId,
             SeatIds = selectedSeatIds
         };
 
-        await _bookingService.CreateBooking(booking);
+        await _bookingService.CreateBooking(bookingDto);
 
-        ConsoleTheme.ShowSuccess("Your seats have been booked successfully.");
+        AnsiConsole.Clear();
+
+        AnsiConsole.Write(new Panel(
+                "[bold white]Your booking has been confirmed successfully.[/]\n\n" +
+                $"[bold #D8B4FE]Seats:[/] {selectedSeatIds.Count}\n" +
+                $"[bold #D8B4FE]Hall:[/] {Markup.Escape(selectedHall.Name)}\n" +
+                $"[bold #D8B4FE]Date:[/] {selectedSession.StartTime:dd.MM.yyyy}\n" +
+                $"[bold #D8B4FE]Time:[/] {selectedSession.StartTime:HH:mm}")
+                .Header("[bold green]BOOKING CONFIRMED[/]")
+                .Border(BoxBorder.Double)
+                .BorderStyle(new Style(ConsoleTheme.Success))
+                .Padding(2, 1));
+
+        AnsiConsole.WriteLine();
+
+        AnsiConsole.MarkupLine("[grey]Your seats have been reserved.[/]");
+
         ConsoleTheme.Pause();
     }
 
-    private List<int> SelectSeats(
-        List<Seat> seats,
-        HashSet<int> occupiedSeatIds)
+    private List<int> SelectSeats(List<Seat> seats, List<Seat> availableSeats, HashSet<int> occupiedSeatIds, SessionDto selectedSession)
     {
         List<int> selectedSeatIds = new List<int>();
 
-        List<int> rows = seats
-            .Select(s => s.Row)
-            .Distinct()
-            .OrderBy(r => r)
-            .ToList();
+        Seat currentSeat = availableSeats[0];
 
-        int currentRow = 0;
-        int currentColumn = 0;
+        bool finished = false;
 
-        List<Seat> currentRowSeats = seats
-            .Where(s => s.Row == rows[currentRow])
-            .OrderBy(s => s.Number)
-            .ToList();
-
-        while (true)
+        while (!finished)
         {
-            Console.Clear();
+            AnsiConsole.Clear();
 
-            AnsiConsole.Write(new FigletText("Select Seats")
-                    .Centered()
-                    .Color(ConsoleTheme.Primary));
-
-            AnsiConsole.Write(new Rule().RuleStyle(ConsoleTheme.Primary).Centered());
-
-            AnsiConsole.MarkupLine("[grey]Arrow keys: Move | Space: Select | Enter: Confirm | Esc: Back[/]\n");
-
-            AnsiConsole.MarkupLine(
-                "[cyan]O[/] Available   [red]X[/] Occupied   " +
-                "[yellow]S[/] Selected   [magenta]V[/] VIP\n");
-
-            AnsiConsole.Write(
-                new Panel("[bold white]SCREEN[/]")
-                    .Border(BoxBorder.Rounded)
-                    .BorderStyle(new Style(ConsoleTheme.Primary))
-                    .Expand());
+            AnsiConsole.Write(new Rule("[bold #D8B4FE]Select Your Seats[/]").RuleStyle("purple"));
 
             AnsiConsole.WriteLine();
 
-            foreach (int row in rows)
+            AnsiConsole.MarkupLine("[bold white]                         SCREEN[/]");
+
+            AnsiConsole.WriteLine();
+
+            List<IGrouping<int, Seat>> seatRows = seats
+                .GroupBy(seat => seat.Row)
+                .OrderBy(group => group.Key)
+                .ToList();
+
+            foreach (IGrouping<int, Seat> row in seatRows)
             {
-                List<Seat> rowSeats = seats
-                    .Where(s => s.Row == row)
-                    .OrderBy(s => s.Number)
-                    .ToList();
+                Console.Write($"Row {row.Key,2}   ");
 
-                AnsiConsole.Markup($"[grey]Row {row}: [/]" );
-
-                for (int i = 0; i < rowSeats.Count; i++)
+                foreach (Seat seat in row.OrderBy(seat => seat.Number))
                 {
-                    Seat seat = rowSeats[i];
-
-                    bool isCurrent = row == rows[currentRow] && i == currentColumn;
-
                     bool isOccupied = occupiedSeatIds.Contains(seat.Id);
                     bool isSelected = selectedSeatIds.Contains(seat.Id);
-                    bool isVip = seat.SeatType.ToString() == "Vip";
+                    bool isCurrent = seat.Id == currentSeat.Id;
 
-                    string symbol;
+                    string seatText = seat.Number.ToString().PadLeft(2);
 
                     if (isOccupied)
                     {
-                        symbol = "[red]X[/]";
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.Write($"[ X{seatText} ]");
+                    }
+                    else if (isCurrent)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Cyan;
+                        Console.Write($" >{seatText} < ");
                     }
                     else if (isSelected)
                     {
-                        symbol = "[yellow]S[/]";
+                        Console.ForegroundColor = ConsoleColor.Yellow;
+                        Console.Write($"[ S{seatText} ]");
                     }
-                    else if (isVip)
+                    else if (seat.SeatType == SEAT_TYPE.Vip)
                     {
-                        symbol = "[magenta]V[/]";
+                        Console.ForegroundColor = ConsoleColor.Magenta;
+                        Console.Write($"[ V{seatText} ]");
                     }
                     else
                     {
-                        symbol = "[green]O[/]";
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.Write($"[ O{seatText} ]");
                     }
 
-                    if (isCurrent)
-                    {
-                        AnsiConsole.Markup($"[cyan bold]> {symbol} <[/] ");
-                    }
-                    else
-                    {
-                        AnsiConsole.Markup($"{symbol} ");
-                    }
+                    Console.ResetColor();
+                    Console.Write(' ');
                 }
 
-                AnsiConsole.WriteLine();
+                Console.WriteLine();
             }
 
-            AnsiConsole.MarkupLine($"\n[mediumpurple]Selected seats: {selectedSeatIds.Count}[/]");
+            AnsiConsole.WriteLine();
+
+            AnsiConsole.MarkupLine(
+                "[green]O = Available[/]    " +
+                "[purple]V = VIP[/]    " +
+                "[red]X = Occupied[/]");
+
+            AnsiConsole.MarkupLine(
+                "[yellow]S = Selected[/]    " +
+                "[white]> = Current[/]");
+
+            AnsiConsole.WriteLine();
+
+            decimal totalPrice = 0;
+
+            foreach (int seatId in selectedSeatIds)
+            {
+                Seat? selectedSeat = availableSeats.FirstOrDefault(seat => seat.Id == seatId);
+
+                if (selectedSeat == null)
+                {
+                    continue;
+                }
+
+                if (selectedSeat.SeatType == SEAT_TYPE.Vip)
+                {
+                    totalPrice += selectedSession.VipPrice;
+                }
+                else
+                {
+                    totalPrice += selectedSession.StandardPrice;
+                }
+            }
+
+            AnsiConsole.MarkupLine($"[bold #c49fad]Selected seats: {selectedSeatIds.Count}[/]");
+
+            AnsiConsole.MarkupLine($"[bold #D8B4FE]Total price: {totalPrice:0.00} GEL[/]");
+
+            AnsiConsole.WriteLine();
+
+            AnsiConsole.MarkupLine(
+                "[grey]Arrow keys = Move   " +
+                "Space = Select   " +
+                "Enter = Continue   " +
+                "Esc = Back[/]");
 
             ConsoleKeyInfo key = Console.ReadKey(true);
 
-            if (key.Key == ConsoleKey.Escape)
+            if (key.Key == ConsoleKey.LeftArrow)
             {
-                return new List<int>();
-            }
+                Seat? previousSeat = FindPreviousSeat(availableSeats, currentSeat);
 
-            if (key.Key == ConsoleKey.UpArrow && currentRow > 0)
+                if (previousSeat != null)
+                {
+                    currentSeat = previousSeat;
+                }
+            }
+            else if (key.Key == ConsoleKey.RightArrow)
             {
-                currentRow--;
+                Seat? nextSeat = FindNextSeat(availableSeats, currentSeat);
 
-                currentRowSeats = seats
-                    .Where(s => s.Row == rows[currentRow])
-                    .OrderBy(s => s.Number)
-                    .ToList();
-
-                currentColumn = Math.Min(currentColumn, currentRowSeats.Count - 1);
+                if (nextSeat != null)
+                {
+                    currentSeat = nextSeat;
+                }
             }
-
-            if (key.Key == ConsoleKey.DownArrow && currentRow < rows.Count - 1)
+            else if (key.Key == ConsoleKey.UpArrow)
             {
-                currentRow++;
+                Seat? upperSeat = FindVerticalSeat(availableSeats, currentSeat, -1);
 
-                currentRowSeats = seats
-                    .Where(s => s.Row == rows[currentRow])
-                    .OrderBy(s => s.Number)
-                    .ToList();
-
-                currentColumn = Math.Min(currentColumn, currentRowSeats.Count - 1);
+                if (upperSeat != null)
+                {
+                    currentSeat = upperSeat;
+                }
             }
-
-            if (key.Key == ConsoleKey.LeftArrow && currentColumn > 0)
+            else if (key.Key == ConsoleKey.DownArrow)
             {
-                currentColumn--;
+                Seat? lowerSeat = FindVerticalSeat(availableSeats, currentSeat, 1);
+
+                if (lowerSeat != null)
+                {
+                    currentSeat = lowerSeat;
+                }
             }
-
-            if (key.Key == ConsoleKey.RightArrow &&
-                currentColumn < currentRowSeats.Count - 1)
-            {
-                currentColumn++;
-            }
-
-            Seat currentSeat = currentRowSeats[currentColumn];
-
-            if (key.Key == ConsoleKey.Spacebar && !occupiedSeatIds.Contains(currentSeat.Id))
+            else if (key.Key == ConsoleKey.Spacebar || key.KeyChar == ' ')
             {
                 if (selectedSeatIds.Contains(currentSeat.Id))
                 {
@@ -551,80 +695,182 @@ public class CustomerMenu
                     selectedSeatIds.Add(currentSeat.Id);
                 }
             }
-
-            if (key.Key == ConsoleKey.Enter)
+            else if (key.Key == ConsoleKey.Enter)
             {
-                return selectedSeatIds;
+                if (selectedSeatIds.Count == 0)
+                {
+                    AnsiConsole.MarkupLine("[yellow]Please select at least one seat.[/]");
+
+                    Console.ReadKey(true);
+                }
+                else
+                {
+                    finished = true;
+                }
+            }
+            else if (key.Key == ConsoleKey.Escape)
+            {
+                return new List<int>();
             }
         }
+
+        return selectedSeatIds;
     }
 
-    private async Task ShowBalance()
+    private Seat? FindPreviousSeat(List<Seat> availableSeats, Seat currentSeat)
     {
-        ConsoleTheme.ShowTitle("My Balance");
+        Seat? previousSeat = null;
 
-        decimal balance = await _userService.GetBalance(_user.Id);
-
-        Panel panel = new Panel(
-            $"[white]Your current balance:[/]\n\n" +
-            $"[green bold]{balance:0.00} GEL[/]")
+        foreach (Seat seat in availableSeats)
         {
-            Border = BoxBorder.Rounded,
-            BorderStyle = new Style(ConsoleTheme.Primary),
-            Header = new PanelHeader(" Balance ")
-        };
+            if (seat.Row != currentSeat.Row ||
+                seat.Number >= currentSeat.Number)
+            {
+                continue;
+            }
 
-        AnsiConsole.Write(panel);
-
-        string choice = AnsiConsole.Prompt(new SelectionPrompt<string>()
-                .Title("Would you like to add balance?")
-                .HighlightStyle(ConsoleTheme.PrimaryStyle())
-                .AddChoices("Yes", "No"));
-
-        if (choice == "Yes")
-        {
-            decimal amount = AnsiConsole.Ask<decimal>("Enter amount to add:");
-
-            await _userService.AddBalance(_user.Id, amount);
-
-            ConsoleTheme.ShowSuccess("Balance added successfully.");
+            if (previousSeat == null || seat.Number > previousSeat.Number)
+            {
+                previousSeat = seat;
+            }
         }
 
-        ConsoleTheme.Pause();
+        return previousSeat;
     }
 
-    private async Task MyBookings()
+    private Seat? FindNextSeat(List<Seat> availableSeats, Seat currentSeat)
+    {
+        Seat? nextSeat = null;
+
+        foreach (Seat seat in availableSeats)
+        {
+            if (seat.Row != currentSeat.Row || seat.Number <= currentSeat.Number)
+            {
+                continue;
+            }
+
+            if (nextSeat == null || seat.Number < nextSeat.Number)
+            {
+                nextSeat = seat;
+            }
+        }
+
+        return nextSeat;
+    }
+
+    private Seat? FindVerticalSeat(List<Seat> availableSeats, Seat currentSeat, int direction)
+    {
+        Seat? candidate = null;
+
+        int bestRowDistance = int.MaxValue;
+        int bestNumberDistance = int.MaxValue;
+
+        foreach (Seat seat in availableSeats)
+        {
+            if (direction < 0 && seat.Row >= currentSeat.Row)
+            {
+                continue;
+            }
+
+            if (direction > 0 && seat.Row <= currentSeat.Row)
+            {
+                continue;
+            }
+
+            int rowDistance = Math.Abs(seat.Row - currentSeat.Row);
+            int numberDistance = Math.Abs(seat.Number - currentSeat.Number);
+
+            if (rowDistance < bestRowDistance || (rowDistance == bestRowDistance && numberDistance < bestNumberDistance))
+            {
+                candidate = seat;
+                bestRowDistance = rowDistance;
+                bestNumberDistance = numberDistance;
+            }
+        }
+
+        return candidate;
+    }
+
+    private async Task ViewMyBookings()
     {
         ConsoleTheme.ShowTitle("My Bookings");
 
         ICollection<BookingDto> bookings = await _bookingService.GetUserBookings(_user.Id);
 
-        if (!bookings.Any())
+        if (bookings.Count == 0)
         {
-            AnsiConsole.MarkupLine("[yellow]You have no bookings.[/]");
+            AnsiConsole.Write(new Panel("[yellow]You don't have any bookings yet.[/]")
+                    .Border(BoxBorder.Rounded)
+                    .BorderStyle(new Style(ConsoleTheme.Warning)));
+
             ConsoleTheme.Pause();
             return;
         }
 
-        Table table = new Table()
-            .Border(TableBorder.Rounded)
-            .BorderColor(ConsoleTheme.Primary);
+        ICollection<TicketDto> tickets = await _ticketService.GetAllTickets();
+        ICollection<MovieDto> movies = await _movieService.GetAllMovies();
+        ICollection<Hall> halls = await _hallRepository.GetAll();
 
-        table.AddColumn("ID");
-        table.AddColumn("Session ID");
-        table.AddColumn("Status");
-        table.AddColumn("Seat IDs");
+        Table table = new Table().Border(TableBorder.Rounded).BorderStyle(new Style(ConsoleTheme.Primary));
+
+        table.ShowRowSeparators = true;
+
+        table.AddColumn("[bold #D8B4FE]Movie[/]");
+        table.AddColumn("[bold #D8B4FE]Hall[/]");
+        table.AddColumn("[bold #D8B4FE]Date[/]");
+        table.AddColumn("[bold #D8B4FE]Time[/]");
+        table.AddColumn("[bold #D8B4FE]Seats[/]");
+        table.AddColumn("[bold #D8B4FE]Status[/]");
+
+        int displayedBookings = 0;
 
         foreach (BookingDto booking in bookings)
         {
+            SessionDto? session = await _sessionService.GetSessionById(booking.SessionId);
+
+            if (session == null)
+            {
+                continue;
+            }
+
+            MovieDto? movie = movies.FirstOrDefault(item => item.Id == session.MovieId);
+
+            Hall? hall = halls.FirstOrDefault(item => item.Id == session.HallId);
+
+            bool hasTicket = tickets.Any(ticket => ticket.BookingId == booking.Id && !ticket.IsRefunded);
+
+            string status;
+
+            if (booking.Status == BOOKING_STATUS.Cancelled)
+            {
+                status = "[red]Cancelled[/]";
+            }
+            else if (hasTicket)
+            {
+                status = "[green]Purchased[/]";
+            }
+            else
+            {
+                status = "[yellow]Reserved[/]";
+            }
+
             table.AddRow(
-                booking.Id.ToString(),
-                booking.SessionId.ToString(),
-                booking.Status.ToString(),
-                string.Join(", ", booking.SeatIds));
+                Markup.Escape(movie?.Title ?? "Unknown"),
+                Markup.Escape(hall?.Name ?? "Unknown"),
+                session.StartTime.ToString("dd.MM.yyyy"),
+                session.StartTime.ToString("HH:mm"),
+                booking.SeatIds.Count.ToString(),
+                status);
+
+            displayedBookings++;
         }
 
         AnsiConsole.Write(table);
+
+        AnsiConsole.WriteLine();
+
+        AnsiConsole.MarkupLine($"[bold #c1abd1]Total bookings: {displayedBookings}[/]");
+
         ConsoleTheme.Pause();
     }
 
@@ -635,29 +881,79 @@ public class CustomerMenu
         ICollection<BookingDto> bookings = await _bookingService.GetUserBookings(_user.Id);
 
         List<BookingDto> activeBookings = bookings
-            .Where(b => b.Status == BOOKING_STATUS.Confirmed)
+            .Where(booking => booking.Status == BOOKING_STATUS.Confirmed)
             .ToList();
 
-        if (!activeBookings.Any())
+        if (activeBookings.Count == 0)
         {
-            AnsiConsole.MarkupLine("[yellow]You have no active bookings.[/]");
+            AnsiConsole.Write(new Panel("[yellow]You don't have any active bookings.[/]")
+                    .Border(BoxBorder.Rounded)
+                    .BorderStyle(new Style(ConsoleTheme.Warning)));
+
             ConsoleTheme.Pause();
             return;
         }
 
+        List<BookingDto> selectableBookings = new List<BookingDto>();
+        List<string> choices = new List<string>();
+
         foreach (BookingDto booking in activeBookings)
         {
-            AnsiConsole.MarkupLine(
-                $"[mediumpurple]ID: {booking.Id}[/] | " +
-                $"Session: {booking.SessionId} | " +
-                $"Seats: {string.Join(", ", booking.SeatIds)}");
+            SessionDto? session = await _sessionService.GetSessionById(booking.SessionId);
+
+            if (session == null)
+            {
+                continue;
+            }
+
+            MovieDto? movie = await _movieService.GetMovieById(session.MovieId);
+
+            Hall? hall = await _hallRepository.GetById(session.HallId);
+
+            choices.Add(
+                $"{movie?.Title ?? "Unknown Movie"} | " +
+                $"{hall?.Name ?? "Unknown Hall"} | " +
+                $"{session.StartTime:dd.MM.yyyy HH:mm} | " +
+                $"Seats: {booking.SeatIds.Count}");
+
+            selectableBookings.Add(booking);
         }
 
-        int bookingId = AnsiConsole.Ask<int>("Enter booking ID:");
+        if (choices.Count == 0)
+        {
+            AnsiConsole.MarkupLine("[yellow]No valid bookings found.[/]");
+            ConsoleTheme.Pause();
+            return;
+        }
 
-        await _bookingService.CancelBooking(_user.Id, bookingId);
+        string selectedChoice = AnsiConsole.Prompt(new SelectionPrompt<string>()
+                .Title("[bold white]Choose the booking you want to cancel:[/]")
+                .PageSize(8)
+                .HighlightStyle(ConsoleTheme.PrimaryStyle())
+                .AddChoices(choices));
 
-        ConsoleTheme.ShowSuccess("Booking cancelled successfully.");
+        int selectedIndex = choices.IndexOf(selectedChoice);
+        BookingDto selectedBooking = selectableBookings[selectedIndex];
+
+        bool confirm = AnsiConsole.Confirm("[bold red]Are you sure you want to cancel this booking?[/]");
+
+        if (!confirm)
+        {
+            return;
+        }
+
+        await _bookingService.CancelBooking(_user.Id, selectedBooking.Id);
+
+        AnsiConsole.Clear();
+
+        AnsiConsole.Write(new Panel(
+                "[bold white]Your booking has been cancelled successfully.[/]\n\n" +
+                "[grey]If applicable, the ticket amount has been refunded to your balance.[/]")
+                .Header("[bold yellow]BOOKING CANCELLED[/]")
+                .Border(BoxBorder.Rounded)
+                .BorderStyle(new Style(ConsoleTheme.Warning))
+                .Padding(2, 1));
+
         ConsoleTheme.Pause();
     }
 
@@ -667,29 +963,74 @@ public class CustomerMenu
 
         ICollection<BookingDto> bookings = await _bookingService.GetUserBookings(_user.Id);
 
-        List<BookingDto> availableBookings = bookings
-            .Where(b => b.Status == BOOKING_STATUS.Confirmed)
+        List<BookingDto> activeBookings = bookings
+            .Where(booking => booking.Status == BOOKING_STATUS.Confirmed)
             .ToList();
 
-        if (!availableBookings.Any())
+        ICollection<TicketDto> tickets = await _ticketService.GetAllTickets();
+
+        List<BookingDto> availableBookings = activeBookings
+            .Where(booking => !tickets.Any(ticket => ticket.BookingId == booking.Id))
+            .ToList();
+
+        if (availableBookings.Count == 0)
         {
-            AnsiConsole.MarkupLine("[yellow]You have no active bookings.[/]");
+            AnsiConsole.WriteLine();
+
+            AnsiConsole.MarkupLine("[yellow]You don't have any bookings available for purchase.[/]");
+
+            AnsiConsole.MarkupLine("[grey]All your bookings may already have tickets.[/]");
+
             ConsoleTheme.Pause();
             return;
         }
 
+        List<BookingDto> selectableBookings = new List<BookingDto>();
+        List<string> choices = new List<string>();
+
         foreach (BookingDto booking in availableBookings)
         {
-            AnsiConsole.MarkupLine(
-                $"[mediumpurple]ID: {booking.Id}[/] | " +
-                $"Session: {booking.SessionId} | " +
-                $"Seats: {string.Join(", ", booking.SeatIds)}");
+            SessionDto? session = await _sessionService.GetSessionById(booking.SessionId);
+
+            if (session == null)
+            {
+                continue;
+            }
+
+            MovieDto? movie = await _movieService.GetMovieById(session.MovieId);
+
+            if (movie == null)
+            {
+                continue;
+            }
+
+            choices.Add(
+                $"{movie.Title} | " +
+                $"{session.StartTime:dd.MM.yyyy HH:mm} | " +
+                $"Seats: {booking.SeatIds.Count}");
+
+            selectableBookings.Add(booking);
         }
 
-        int bookingId = AnsiConsole.Ask<int>("Enter booking ID:");
+        if (choices.Count == 0)
+        {
+            AnsiConsole.MarkupLine("[yellow]No valid bookings available for purchase.[/]");
+
+            ConsoleTheme.Pause();
+            return;
+        }
+
+        string selectedChoice = AnsiConsole.Prompt(new SelectionPrompt<string>()
+                .Title("[bold white]Select a booking:[/]")
+                .PageSize(8)
+                .HighlightStyle(ConsoleTheme.PrimaryStyle())
+                .AddChoices(choices));
+
+        int selectedIndex = choices.IndexOf(selectedChoice);
+        BookingDto selectedBooking = selectableBookings[selectedIndex];
 
         string usePromo = AnsiConsole.Prompt(new SelectionPrompt<string>()
-                .Title("Do you have a promo code?")
+                .Title("[bold white]Do you have a promo code?[/]")
                 .HighlightStyle(ConsoleTheme.PrimaryStyle())
                 .AddChoices("Yes", "No"));
 
@@ -697,32 +1038,92 @@ public class CustomerMenu
 
         if (usePromo == "Yes")
         {
-            promoCode = AnsiConsole.Ask<string>("Enter promo code:");
+            promoCode = AnsiConsole.Ask<string>("[bold white]Enter promo code:[/]");
         }
 
-        ICollection<TicketDto> tickets = await _ticketService.PurchaseTickets(_user.Id, bookingId, promoCode);
+        ICollection<TicketDto> purchasedTickets = await _ticketService.PurchaseTickets(_user.Id, selectedBooking.Id, promoCode);
 
-        ConsoleTheme.ShowSuccess("Tickets purchased successfully!");
+        AnsiConsole.WriteLine();
 
-        Table table = new Table()
-            .Border(TableBorder.Rounded)
-            .BorderColor(ConsoleTheme.Primary);
+        AnsiConsole.MarkupLine("[green]Ticket purchased successfully![/]");
 
-        table.AddColumn("Ticket Code");
-        table.AddColumn("Seat ID");
-        table.AddColumn("Type");
-        table.AddColumn("Price");
+        Table table = new Table().Border(TableBorder.Rounded).BorderStyle(new Style(ConsoleTheme.Primary));
 
-        foreach (TicketDto ticket in tickets)
+        table.AddColumn("[bold #D8B4FE]Ticket Code[/]");
+        table.AddColumn("[bold #D8B4FE]Seat ID[/]");
+        table.AddColumn("[bold #D8B4FE]Type[/]");
+        table.AddColumn("[bold #D8B4FE]Price[/]");
+
+        foreach (TicketDto ticket in purchasedTickets)
         {
             table.AddRow(
                 Markup.Escape(ticket.TicketCode),
                 ticket.SeatId.ToString(),
                 ticket.TicketType.ToString(),
-                ticket.Price.ToString("0.00"));
+                ticket.Price.ToString("0.00") + " GEL");
         }
 
         AnsiConsole.Write(table);
+
+        ConsoleTheme.Pause();
+    }
+
+    private async Task ShowBalance()
+    {
+        ConsoleTheme.ShowTitle("My Balance");
+
+        decimal balance = await _userService.GetBalance(_user.Id);
+
+        AnsiConsole.Write(new Panel(
+                "[bold white]Current Balance[/]\n\n" +
+                $"[bold #D8B4FE]{balance:0.00} GEL[/]")
+                .Header("[bold #D8B4FE]Wallet[/]")
+                .Border(BoxBorder.Double)
+                .BorderStyle(new Style(ConsoleTheme.Primary))
+                .Padding(2, 1));
+
+        AnsiConsole.WriteLine();
+
+        string choice = AnsiConsole.Prompt(new SelectionPrompt<string>()
+                .Title("[bold white]Choose an option:[/]")
+                .HighlightStyle(ConsoleTheme.PrimaryStyle())
+                .AddChoices("Add Balance", "Back"));
+
+        if (choice == "Add Balance")
+        {
+            await AddBalance();
+        }
+    }
+
+    private async Task AddBalance()
+    {
+        ConsoleTheme.ShowTitle("Add Balance");
+
+        decimal amount = AnsiConsole.Ask<decimal>("[bold white]Enter amount to add:[/]");
+
+        if (amount <= 0)
+        {
+            AnsiConsole.MarkupLine("[red]Amount must be greater than zero.[/]");
+
+            ConsoleTheme.Pause();
+            return;
+        }
+
+        await _userService.AddBalance(_user.Id, amount);
+
+        decimal balance = await _userService.GetBalance(_user.Id);
+
+        AnsiConsole.Clear();
+
+        AnsiConsole.Write(new Panel(
+                $"[bold white]Successfully added:[/] " +
+                $"[bold #D8B4FE]{amount:0.00} GEL[/]\n\n" +
+                $"[bold white]Current Balance:[/] " +
+                $"[bold #D8B4FE]{balance:0.00} GEL[/]")
+                .Header("[bold green]BALANCE UPDATED[/]")
+                .Border(BoxBorder.Rounded)
+                .BorderStyle(new Style(ConsoleTheme.Success))
+                .Padding(2, 1));
 
         ConsoleTheme.Pause();
     }

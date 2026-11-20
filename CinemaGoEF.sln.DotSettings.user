@@ -1,0 +1,33 @@
+﻿<wpf:ResourceDictionary xml:space="preserve" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:ss="urn:shemas-jetbrains-com:settings-storage-xaml" xmlns:wpf="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=09efcb7f_002Defdb_002D4d97_002D868a_002D9650ca4f447d/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="DeleteMovie_DoesNothingWhenMovieDoesNotExist" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
+  &lt;TestAncestor&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.RepositoryTests.MovieRepositoryTests.DeleteMovie_DoesNothingWhenMovieDoesNotExist&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.RepositoryTests.BookingRepositoryTests.DeleteBooking_DoesNothingWhenBookingDoesNotExist&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.RepositoryTests.SessionRepositoryTests.DeleteSession_DoesNothingWhenSessionDoesNotExist&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.RepositoryTests.TicketRepositoryTests.Delete_DoesNothingWhenTicketDoesNotExist&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.UserServiceTests.Register_RegistersUserSuccessfully&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.UserServiceTests.Login_ThrowsExceptionWhenPasswordIsIncorrect&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CancelBookingsForSession_CancelsBookingsRefundsAndSendsEmail&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CancelBookingByAdmin_CancelsBookingAndRefundsTickets&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CancelBooking_CancelsBookingAndRefundsTickets&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CancelBooking_ThrowsException_WhenBookingIsAlreadyCancelled&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CancelBooking_ThrowsException_WhenBookingBelongsToAnotherUser&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CancelBooking_ThrowsException_WhenBookingDoesNotExist&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CreateBooking_CreatesBooking_WhenDataIsValid&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CreateBooking_ThrowsException_WhenSeatIsAlreadyBooked&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CreateBooking_ThrowsException_WhenSeatBelongsToAnotherHall&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CreateBooking_ThrowsException_WhenSeatDoesNotExist&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CreateBooking_ThrowsException_WhenSessionAlreadyStarted&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CreateBooking_ThrowsException_WhenSessionDoesNotExist&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CreateBooking_ThrowsException_WhenUserDoesNotExist&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CreateBooking_ThrowsException_WhenDuplicateSeatsSelected&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.CreateBooking_ThrowsException_WhenNoSeatsSelected&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.GetSessionBookings_ReturnsOnlySessionBookings&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.GetUserBookings_ReturnsOnlyUserBookings&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.GetBookingById_ReturnsNull_WhenBookingDoesNotExist&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.GetBookingById_ReturnsBooking_WhenBookingExists&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.BookingServiceTests.GetAllBookings_ReturnsAllBookings&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.UserServiceTests&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::FC68A785-5EE6-410E-B6C7-3AFAE9C4B2E7::net10.0::CinemaGoEF.Tests.ServiceTests.MovieServiceTests&lt;/TestId&gt;
+  &lt;/TestAncestor&gt;
+&lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>

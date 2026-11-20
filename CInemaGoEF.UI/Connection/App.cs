@@ -34,8 +34,7 @@ public class App
         
         services.AddSingleton<IConfiguration>(configuration);
 
-        string connectionString = configuration.GetConnectionString("DefaultConnection")
-                                  ?? throw new InvalidOperationException("Connection string was not found.");
+        string connectionString = configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string was not found.");
 
         services.AddDbContext<CinemaGoDbContext>(options => options.UseSqlServer(connectionString));
 

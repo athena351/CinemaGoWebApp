@@ -20,21 +20,19 @@ public static class ConsoleTheme
     {
         AnsiConsole.Clear();
 
-        AnsiConsole.Write(new FigletText(title)
-                .Centered()
-                .Color(Primary));
+        AnsiConsole.Write(new FigletText(title).Centered().Color(Primary));
 
-        AnsiConsole.Write(new Rule()
-                .RuleStyle(Primary)
-                .Centered());
+        AnsiConsole.WriteLine();
+
+        AnsiConsole.Write(new Rule("[bold #F8A6C8]Your Cinema Experience[/]").RuleStyle("purple"));
 
         AnsiConsole.WriteLine();
     }
 
     public static void Pause()
     {
-        AnsiConsole.MarkupLine("\n[grey]Press any key to continue...[/]");
-
+        AnsiConsole.WriteLine();
+        AnsiConsole.MarkupLine("[grey]Press any key to continue...[/]");
         Console.ReadKey(true);
     }
 
