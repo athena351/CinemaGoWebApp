@@ -14,3 +14,19 @@
 /Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Application/obj/Debug/net10.0/refint/CinemaGoEF.Application.dll
 /Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Application/obj/Debug/net10.0/CinemaGoEF.Application.pdb
 /Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Application/obj/Debug/net10.0/ref/CinemaGoEF.Application.dll
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/bin/Debug/net10.0/CinemaGoEF.Application.deps.json
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/bin/Debug/net10.0/CinemaGoEF.Application.dll
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/bin/Debug/net10.0/CinemaGoEF.Application.pdb
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/bin/Debug/net10.0/CinemaGoEF.Core.dll
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/bin/Debug/net10.0/CinemaGoEF.Core.pdb
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/obj/Debug/net10.0/CinemaGoEF.Application.csproj.AssemblyReference.cache
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/obj/Debug/net10.0/CinemaGoEF.Application.GeneratedMSBuildEditorConfig.editorconfig
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/obj/Debug/net10.0/CinemaGoEF.Application.AssemblyInfoInputs.cache
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/obj/Debug/net10.0/CinemaGoEF.Application.AssemblyInfo.cs
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/obj/Debug/net10.0/CinemaGoEF.Application.csproj.CoreCompileInputs.cache
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/obj/Debug/net10.0/CinemaGoEF.Application.sourcelink.json
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/obj/Debug/net10.0/CinemaGo.E2D84B98.Up2Date
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/obj/Debug/net10.0/CinemaGoEF.Application.dll
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/obj/Debug/net10.0/refint/CinemaGoEF.Application.dll
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/obj/Debug/net10.0/CinemaGoEF.Application.pdb
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/obj/Debug/net10.0/ref/CinemaGoEF.Application.dll

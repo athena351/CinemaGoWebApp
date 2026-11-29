@@ -1,0 +1,245 @@
+
+@page
+@model CinemaGoEF.Web.Pages.Sessions.Index
+
+@{
+    ViewData["Title"] = "Sessions";
+}
+
+<style>
+    body {
+        background-color: #08070D;
+        color: #F5F3F7;
+        font-family: Arial, sans-serif;
+    }
+
+    .sessions-container {
+        max-width: 1200px;
+        margin: 50px auto;
+        padding: 20px;
+    }
+
+    .page-header {
+        margin-bottom: 35px;
+        border-bottom: 1px solid #30223f;
+        padding-bottom: 20px;
+    }
+
+    .page-header h1 {
+        font-size: 36px;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #ffffff;
+    }
+
+    .page-header p {
+        color: #a99bb8;
+        font-size: 15px;
+    }
+
+    .accent {
+        color: #A855F7;
+    }
+
+    .sessions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+    }
+
+    .session-card {
+        background-color: #171220;
+        border: 1px solid #30223f;
+        border-radius: 14px;
+        padding: 25px;
+        transition: all 0.3s ease;
+    }
+
+    .session-card:hover {
+        transform: translateY(-7px);
+        border-color: #A855F7;
+        box-shadow: 0 10px 30px rgba(168, 85, 247, 0.15);
+    }
+
+    .session-number {
+        color: #C084FC;
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 15px;
+        letter-spacing: 1px;
+    }
+
+    .session-movie {
+        font-size: 21px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        color: #F5F3F7;
+    }
+
+    .session-time {
+        background-color: #100D18;
+        border: 1px solid #382849;
+        padding: 12px;
+        border-radius: 8px;
+        color: #E4D8F0;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .prices {
+        display: flex;
+        gap: 12px;
+    }
+
+    .price-box {
+        flex: 1;
+        background-color: #21172D;
+        border: 1px solid #382849;
+        padding: 15px 10px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .price-label {
+        display: block;
+        color: #A99BB8;
+        font-size: 12px;
+        margin-bottom: 8px;
+    }
+
+    .price-value {
+        color: #E9D5FF;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .vip-price {
+        color: #C084FC;
+    }
+
+    .currency {
+        font-size: 12px;
+        color: #A99BB8;
+    }
+
+    .session-footer {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #30223f;
+    }
+
+    .session-tag {
+        display: inline-block;
+        background-color: rgba(168, 85, 247, 0.12);
+        color: #C084FC;
+        border: 1px solid rgba(168, 85, 247, 0.25);
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+
+    .empty-message {
+        text-align: center;
+        color: #A99BB8;
+        padding: 60px 20px;
+        background-color: #171220;
+        border: 1px solid #30223f;
+        border-radius: 12px;
+    }
+
+    .empty-message h2 {
+        color: #D8B4FE;
+        margin-bottom: 12px;
+    }
+
+    .empty-message p {
+        color: #A99BB8;
+    }
+
+    @@media (max-width: 600px) {
+        .sessions-container {
+            margin: 20px auto;
+            padding: 15px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+        }
+    }
+</style>
+
+<div class="sessions-container">
+
+    <div class="page-header">
+        <h1>
+            <span class="accent">Cinema</span>Go
+            @(Model.MovieId.HasValue ? "Movie Sessions" : "All Sessions")
+        </h1>
+        <p>Check available movie sessions and ticket prices.</p>
+    </div>
+
+    @if (Model.Sessions.Any())
+    {
+        <div class="sessions-grid">
+
+            @{
+                int index = 1;
+            }
+
+            @foreach (var session in Model.Sessions)
+            {
+                <div class="session-card">
+
+                    <div class="session-number">
+                        SESSION #@index
+                    </div>
+
+                    <div class="session-movie">
+                        Movie ID: @session.MovieId
+                    </div>
+
+                    <div class="session-time">
+                        <strong>Start Time:</strong>
+                        @session.StartTime.ToString("dd MMM yyyy, HH:mm")
+                    </div>
+
+                    <div class="prices">
+
+                        <div class="price-box">
+                            <span class="price-label">Standard Ticket</span>
+                            <span class="price-value">
+                                @session.StandardPrice
+                                <span class="currency">GEL</span>
+                            </span>
+                        </div>
+
+                        <div class="price-box">
+                            <span class="price-label">VIP Ticket</span>
+                            <span class="price-value vip-price">
+                                @session.VipPrice
+                                <span class="currency">GEL</span>
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="session-footer">
+                        <span class="session-tag">Movie Session</span>
+                    </div>
+
+                </div>
+
+                index++;
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="empty-message">
+            <h2>No Sessions Available</h2>
+            <p>There are currently no scheduled movie sessions.</p>
+        </div>
+    }
+
+</div>

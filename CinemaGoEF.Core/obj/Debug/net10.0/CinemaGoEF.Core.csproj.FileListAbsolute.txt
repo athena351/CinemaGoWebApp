@@ -10,3 +10,15 @@
 /Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Core/obj/Debug/net10.0/refint/CinemaGoEF.Core.dll
 /Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Core/obj/Debug/net10.0/CinemaGoEF.Core.pdb
 /Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Core/obj/Debug/net10.0/ref/CinemaGoEF.Core.dll
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/bin/Debug/net10.0/CinemaGoEF.Core.deps.json
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/bin/Debug/net10.0/CinemaGoEF.Core.dll
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/bin/Debug/net10.0/CinemaGoEF.Core.pdb
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/obj/Debug/net10.0/CinemaGoEF.Core.GeneratedMSBuildEditorConfig.editorconfig
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/obj/Debug/net10.0/CinemaGoEF.Core.AssemblyInfoInputs.cache
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/obj/Debug/net10.0/CinemaGoEF.Core.AssemblyInfo.cs
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/obj/Debug/net10.0/CinemaGoEF.Core.csproj.CoreCompileInputs.cache
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/obj/Debug/net10.0/CinemaGoEF.Core.sourcelink.json
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/obj/Debug/net10.0/CinemaGoEF.Core.dll
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/obj/Debug/net10.0/refint/CinemaGoEF.Core.dll
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/obj/Debug/net10.0/CinemaGoEF.Core.pdb
+/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/obj/Debug/net10.0/ref/CinemaGoEF.Core.dll

@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Infrastructure/CinemaGoEF.Infrastructure.csproj": {}
+    "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Infrastructure/CinemaGoEF.Infrastructure.csproj": {}
   },
   "projects": {
-    "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Core/CinemaGoEF.Core.csproj": {
+    "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/CinemaGoEF.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Core/CinemaGoEF.Core.csproj",
+        "projectUniqueName": "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/CinemaGoEF.Core.csproj",
         "projectName": "CinemaGoEF.Core",
-        "projectPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Core/CinemaGoEF.Core.csproj",
+        "projectPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/CinemaGoEF.Core.csproj",
         "packagesPath": "/Users/ketadolidze/.nuget/packages/",
-        "outputPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Core/obj/",
+        "outputPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/Users/ketadolidze/.nuget/NuGet/NuGet.Config"
@@ -339,14 +339,14 @@
         }
       }
     },
-    "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Infrastructure/CinemaGoEF.Infrastructure.csproj": {
+    "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Infrastructure/CinemaGoEF.Infrastructure.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Infrastructure/CinemaGoEF.Infrastructure.csproj",
+        "projectUniqueName": "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Infrastructure/CinemaGoEF.Infrastructure.csproj",
         "projectName": "CinemaGoEF.Infrastructure",
-        "projectPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Infrastructure/CinemaGoEF.Infrastructure.csproj",
+        "projectPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Infrastructure/CinemaGoEF.Infrastructure.csproj",
         "packagesPath": "/Users/ketadolidze/.nuget/packages/",
-        "outputPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Infrastructure/obj/",
+        "outputPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Infrastructure/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/Users/ketadolidze/.nuget/NuGet/NuGet.Config"
@@ -362,8 +362,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Core/CinemaGoEF.Core.csproj": {
-                "projectPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Core/CinemaGoEF.Core.csproj"
+              "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/CinemaGoEF.Core.csproj": {
+                "projectPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Core/CinemaGoEF.Core.csproj"
               }
             }
           }

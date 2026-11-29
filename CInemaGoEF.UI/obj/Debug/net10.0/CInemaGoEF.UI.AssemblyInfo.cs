@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CInemaGoEF.UI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3abee7eb64c70c3c5ff21d6693580dff85b4819c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+77555f1cef090d9f8189972c73d1f1fe53d1fe72")]
 [assembly: System.Reflection.AssemblyProductAttribute("CInemaGoEF.UI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CInemaGoEF.UI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

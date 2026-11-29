@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "1XFog81uKTI=",
+  "dgSpecHash": "hOPMdc6BFy8=",
   "success": true,
-  "projectFilePath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Application/CinemaGoEF.Application.csproj",
+  "projectFilePath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/CinemaGoEF.Application.csproj",
   "expectedPackageFiles": [
     "/Users/ketadolidze/.nuget/packages/automapper/16.2.0/automapper.16.2.0.nupkg.sha512",
     "/Users/ketadolidze/.nuget/packages/bcrypt.net-next/4.2.0/bcrypt.net-next.4.2.0.nupkg.sha512",
@@ -22,9 +22,9 @@
       "code": "NU1903",
       "level": "Warning",
       "message": "Package 'AutoMapper' 16.2.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-6vhm-j9h7-f9gh",
-      "projectPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Application/CinemaGoEF.Application.csproj",
+      "projectPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/CinemaGoEF.Application.csproj",
       "warningLevel": 1,
-      "filePath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Application/CinemaGoEF.Application.csproj",
+      "filePath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/CinemaGoEF.Application.csproj",
       "libraryId": "AutoMapper",
       "targetGraphs": [
         "net10.0"
@@ -34,9 +34,9 @@
       "code": "NU1903",
       "level": "Warning",
       "message": "Package 'AutoMapper' 16.2.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-gpwp-5797-mjff",
-      "projectPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Application/CinemaGoEF.Application.csproj",
+      "projectPath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/CinemaGoEF.Application.csproj",
       "warningLevel": 1,
-      "filePath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF/CinemaGoEF.Application/CinemaGoEF.Application.csproj",
+      "filePath": "/Users/ketadolidze/Downloads/C#/CinemaGoEF copy/CinemaGoEF.Application/CinemaGoEF.Application.csproj",
       "libraryId": "AutoMapper",
       "targetGraphs": [
         "net10.0"

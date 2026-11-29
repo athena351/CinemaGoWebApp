@@ -1,0 +1,245 @@
+@page
+@model CinemaGoEF.Web.Pages.Movies.Create
+
+@{
+    ViewData["Title"] = "Add Movie";
+}
+
+<style>
+
+    body {
+        background-color: #08070D;
+        color: #F5F3F7;
+        font-family: Arial, sans-serif;
+        margin: 0;
+        min-height: 100vh;
+    }
+
+    .movie-form-container {
+        width: 100%;
+        max-width: 650px;
+        margin: 60px auto;
+        padding: 40px;
+        background: #171220;
+        border: 1px solid #30223f;
+        border-radius: 18px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        color: #f5f3f7;
+    }
+
+    .movie-form-container h1 {
+        font-size: 30px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #ffffff;
+    }
+
+    .movie-form-container > p {
+        color: #a99bb8;
+        margin-bottom: 30px;
+        font-size: 15px;
+    }
+
+
+    .movie-form-container form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .form-group label {
+        color: #e4d8f0;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 14px 16px;
+        background: #100d18;
+        border: 1px solid #49345f;
+        border-radius: 10px;
+        color: #ffffff;
+        font-size: 15px;
+        outline: none;
+        transition: all 0.25s ease;
+    }
+
+    .form-group input::placeholder {
+        color: #776b83;
+    }
+
+    .form-group input:focus {
+        border-color: #a855f7;
+        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+    }
+
+
+    .form-button,
+    .delete-button,
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 13px 22px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+
+    .form-button {
+        background: #9333ea;
+        color: #ffffff;
+        border: 1px solid #9333ea;
+    }
+
+    .form-button:hover {
+        background: #a855f7;
+        border-color: #a855f7;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(168, 85, 247, 0.25);
+    }
+
+    .back-button {
+        background: #282033;
+        color: #d8c8e8;
+        border: 1px solid #49345f;
+    }
+
+    .back-button:hover {
+        background: #382849;
+        color: #ffffff;
+        border-color: #8050a8;
+    }
+
+    .delete-button {
+        background: #7f1d1d;
+        color: #ffffff;
+        border: 1px solid #991b1b;
+    }
+
+    .delete-button:hover {
+        background: #b91c1c;
+        transform: translateY(-2px);
+    }
+
+
+    .validation-error {
+        color: #f87171;
+        font-size: 13px;
+        margin-top: 4px;
+    }
+
+    .input-validation-error {
+        border-color: #ef4444 !important;
+    }
+
+    .validation-summary-errors ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    .delete-movie-info {
+        margin: 25px 0;
+        padding: 22px;
+        background: #100d18;
+        border: 1px solid #49345f;
+        border-left: 4px solid #a855f7;
+        border-radius: 12px;
+    }
+
+    .delete-movie-info h2 {
+        color: #d8b4fe;
+        font-size: 22px;
+        margin-bottom: 15px;
+    }
+
+    .delete-movie-info p {
+        color: #b9a9c9;
+        margin: 8px 0;
+        font-size: 14px;
+    }
+
+    @@media (max-width: 700px) {
+    .movie-form-container {
+        margin: 30px 15px;
+        padding: 25px 20px;
+    }
+
+    .movie-form-container h1 {
+        font-size: 25px;
+    }
+    }
+
+    @@media (max-width: 400px) {
+    .movie-form-container {
+        padding: 20px 15px;
+    }
+
+    .form-button,
+    .delete-button,
+    .back-button {
+        width: 100%;
+    }
+    }
+
+</style>
+
+<div class="movie-form-container">
+    <h1>Add New Movie</h1>
+    <p>Enter the movie information below.</p>
+
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-error"></div>
+
+        <div class="form-group">
+            <label asp-for="Input.Title">Title</label>
+            <input asp-for="Input.Title" placeholder="Enter movie title" />
+            <span asp-validation-for="Input.Title" class="validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.Director">Director</label>
+            <input asp-for="Input.Director" placeholder="Enter director name" />
+            <span asp-validation-for="Input.Director" class="validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.Genre">Genre</label>
+            <input asp-for="Input.Genre" placeholder="e.g. Action, Drama" />
+            <span asp-validation-for="Input.Genre" class="validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.Duration">Duration (minutes)</label>
+            <input asp-for="Input.Duration"
+                   type="number"
+                   min="1"
+                   step="1"
+                   placeholder="Enter duration in minutes" />
+            <span asp-validation-for="Input.Duration" class="validation-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.AgeRating">Age Rating</label>
+            <input asp-for="Input.AgeRating" type="number" min="0"/>
+            <span asp-validation-for="Input.AgeRating" class="validation-error"></span>
+        </div>
+
+        <button type="submit" class="form-button">Add Movie</button>
+        <a asp-page="/Movies/Index" class="back-button">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
