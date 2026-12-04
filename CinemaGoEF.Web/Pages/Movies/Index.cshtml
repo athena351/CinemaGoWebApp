@@ -40,6 +40,129 @@ ViewData["Title"] = "Movies";
         color: #A855F7;
     }
 
+    .add-movie-button {
+        display: inline-block;
+        margin-bottom: 18px;
+        padding: 12px 20px;
+        background: #9333EA;
+        color: white;
+        border: 1px solid #9333EA;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+
+    .add-movie-button:hover {
+        background: #A855F7;
+        border-color: #A855F7;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(168, 85, 247, 0.25);
+    }
+
+    /* Search and Filters */
+
+    .filter-panel {
+        background: #171220;
+        border: 1px solid #30223f;
+        border-radius: 14px;
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+
+    .filter-title {
+        color: #D8B4FE;
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 15px;
+        align-items: end;
+    }
+
+    .filter-group label {
+        display: block;
+        color: #D8CDE3;
+        font-size: 13px;
+        margin-bottom: 8px;
+        font-weight: bold;
+    }
+
+    .filter-control {
+        width: 100%;
+        padding: 12px;
+        background: #100D18;
+        color: #F5F3F7;
+        border: 1px solid #49345F;
+        border-radius: 8px;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .filter-control:focus {
+        border-color: #A855F7;
+        box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.15);
+    }
+
+    .filter-control option {
+        background: #171220;
+        color: white;
+    }
+
+    .filter-buttons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .search-button,
+    .clear-button {
+        flex: 1;
+        padding: 12px;
+        border-radius: 8px;
+        text-align: center;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .search-button {
+        background: #9333EA;
+        color: white;
+        border: 1px solid #9333EA;
+    }
+
+    .search-button:hover {
+        background: #A855F7;
+        color: white;
+    }
+
+    .clear-button {
+        background: #282033;
+        color: #D8B4FE;
+        border: 1px solid #49345F;
+    }
+
+    .clear-button:hover {
+        background: #382849;
+        color: white;
+    }
+
+    .results-count {
+        color: #A99BB8;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    /* Movie Cards */
+
     .movies-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -101,46 +224,6 @@ ViewData["Title"] = "Movies";
         font-size: 12px;
     }
 
-    .empty-message {
-        text-align: center;
-        color: #A99BB8;
-        padding: 60px 20px;
-        background-color: #171220;
-        border: 1px solid #30223f;
-        border-radius: 12px;
-    }
-
-    .empty-message h2 {
-        color: #D8B4FE;
-        margin-bottom: 12px;
-    }
-
-    /* Add Movie Button */
-
-    .add-movie-button {
-        display: inline-block;
-        margin-bottom: 18px;
-        padding: 12px 20px;
-        background: #9333EA;
-        color: white;
-        border: 1px solid #9333EA;
-        border-radius: 9px;
-        text-decoration: none;
-        font-size: 14px;
-        font-weight: bold;
-        transition: all 0.3s ease;
-    }
-
-    .add-movie-button:hover {
-        background: #A855F7;
-        border-color: #A855F7;
-        color: white;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(168, 85, 247, 0.25);
-    }
-
-    /* Sessions Button */
-
     .sessions-button {
         display: inline-block;
         margin-top: 15px;
@@ -159,8 +242,6 @@ ViewData["Title"] = "Movies";
         color: white;
         transform: translateY(-2px);
     }
-
-    /* Edit and Delete Buttons */
 
     .movie-actions {
         display: flex;
@@ -204,6 +285,20 @@ ViewData["Title"] = "Movies";
         color: white;
     }
 
+    .empty-message {
+        text-align: center;
+        color: #A99BB8;
+        padding: 60px 20px;
+        background-color: #171220;
+        border: 1px solid #30223f;
+        border-radius: 12px;
+    }
+
+    .empty-message h2 {
+        color: #D8B4FE;
+        margin-bottom: 12px;
+    }
+
     @@media (max-width: 600px) {
         .movies-container {
             margin: 20px auto;
@@ -217,6 +312,10 @@ ViewData["Title"] = "Movies";
         .movie-actions {
             flex-direction: column;
         }
+
+        .filter-buttons {
+            flex-direction: column;
+        }
     }
 </style>
 
@@ -227,11 +326,96 @@ ViewData["Title"] = "Movies";
             <span class="accent">Cinema</span>Go Movies
         </h1>
 
-        <a asp-page="./Create" class="add-movie-button">
-            + Add New Movie
-        </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-page="./Create" class="add-movie-button">
+                + Add New Movie
+            </a>
+        }
 
         <p>Explore our movie collection and find your next favorite film.</p>
+    </div>
+
+    <!-- Search and Filters -->
+
+    <form class="filter-panel" onsubmit="return false;">
+
+        <div class="filter-title">Search and Filter Movies</div>
+
+        <div class="filter-grid">
+
+            <div class="filter-group">
+                <label for="SearchString">Search</label>
+                <input type="text"
+                       id="SearchString"
+                       name="SearchString"
+                       value="@Model.SearchString"
+                       class="filter-control"
+                       oninput="filterMovies()"
+                       placeholder="Movie title or director..." />
+            </div>
+
+            <div class="filter-group">
+                <label for="Genre">Genre</label>
+                <select id="Genre" name="Genre" class="filter-control" onchange="filterMovies()">
+                    <option value="">All Genres</option>
+
+                    @foreach (var genre in Model.Genres)
+                    {
+                    if (Model.Genre == genre)
+                    {
+                    <option value="@genre" selected>@genre</option>
+                    }
+                    else
+                    {
+                    <option value="@genre">@genre</option>
+                    }
+                    }
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="MaxDuration">Maximum Duration</label>
+                <input type="number"
+                       id="MaxDuration"
+                       name="MaxDuration"
+                       value="@Model.MaxDuration"
+                       class="filter-control"
+                       placeholder="Minutes"
+                       oninput="filterMovies()"
+                       min="1" />
+            </div>
+
+            <div class="filter-group">
+                <label for="AgeRating">Age Rating</label>
+                <select id="AgeRating" name="AgeRating" class="filter-control" onchange="filterMovies()">
+                    <option value="">All Age Ratings</option>
+
+                    @foreach (var rating in Model.AgeRatings)
+                    {
+                    if (Model.AgeRating == rating)
+                    {
+                    <option value="@rating" selected>@rating+</option>
+                    }
+                    else
+                    {
+                    <option value="@rating">@rating+</option>
+                    }
+                    }
+                </select>
+            </div>
+
+            <div class="filter-buttons">
+                <button type="button" class="clear-button" onclick="clearFilters()">
+                    Clear
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+    <div class="results-count" id="resultsCount">
+        Found @Model.Movies.Count() movies
     </div>
 
     @if (Model.Movies.Any())
@@ -244,7 +428,12 @@ ViewData["Title"] = "Movies";
 
         @foreach (var movie in Model.Movies)
         {
-        <div class="movie-card">
+        <div class="movie-card"
+             data-title="@movie.Title"
+             data-director="@movie.Director"
+             data-genre="@movie.Genre"
+             data-duration="@movie.Duration"
+             data-age-rating="@movie.AgeRating">
 
             <div class="movie-number">
                 MOVIE #@index
@@ -256,6 +445,10 @@ ViewData["Title"] = "Movies";
 
             <div class="movie-info">
                 <strong>Director:</strong> @movie.Director
+            </div>
+
+            <div class="movie-info">
+                <strong>Genre:</strong> @movie.Genre
             </div>
 
             <div class="movie-info">
@@ -272,21 +465,24 @@ ViewData["Title"] = "Movies";
                 View Sessions →
             </a>
 
-            <div class="movie-actions">
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="movie-actions">
 
-                <a asp-page="./Edit"
-                   asp-route-id="@movie.Id"
-                   class="edit-button">
-                    Edit
-                </a>
+                    <a asp-page="./Edit"
+                       asp-route-id="@movie.Id"
+                       class="edit-button">
+                        Edit
+                    </a>
 
-                <a asp-page="./Delete"
-                   asp-route-id="@movie.Id"
-                   class="delete-button">
-                    Delete
-                </a>
+                    <a asp-page="./Delete"
+                       asp-route-id="@movie.Id"
+                       class="delete-button">
+                        Delete
+                    </a>
 
-            </div>
+                </div>
+            }
 
             <div class="movie-footer">
                 <span class="movie-tag">Now Showing</span>
@@ -302,9 +498,70 @@ ViewData["Title"] = "Movies";
     else
     {
     <div class="empty-message">
-        <h2>No Movies Available</h2>
-        <p>There are currently no movies in our collection.</p>
+        <h2>No Movies Found</h2>
+        <p>Try changing your search or filter criteria.</p>
     </div>
     }
 
 </div>
+
+<script>
+    function filterMovies() {
+        const searchValue = document.getElementById("SearchString").value.toLowerCase().trim();
+        const selectedGenre = document.getElementById("Genre").value.toLowerCase();
+        const maxDurationValue = document.getElementById("MaxDuration").value;
+        const selectedAgeRating = document.getElementById("AgeRating").value;
+
+        const maxDuration = maxDurationValue === "" ? null : Number(maxDurationValue);
+        const movieCards = document.querySelectorAll(".movie-card");
+        let visibleCount = 0;
+
+        movieCards.forEach(card => {
+            const title = card.dataset.title.toLowerCase();
+            const director = card.dataset.director.toLowerCase();
+            const genre = card.dataset.genre.toLowerCase();
+            const duration = Number(card.dataset.duration);
+            const ageRating = card.dataset.ageRating;
+
+            const matchesSearch =
+                title.includes(searchValue) || director.includes(searchValue);
+
+            const matchesGenre =
+                selectedGenre === "" || genre === selectedGenre;
+
+            const matchesDuration =
+                maxDuration === null || duration <= maxDuration;
+
+            const matchesAgeRating =
+                selectedAgeRating === "" || ageRating === selectedAgeRating;
+
+            const isVisible =
+                matchesSearch && matchesGenre && matchesDuration && matchesAgeRating;
+
+            card.style.display = isVisible ? "" : "none";
+
+            if (isVisible) {
+                visibleCount++;
+            }
+        });
+
+        document.getElementById("resultsCount").textContent =
+            `Found ${visibleCount} movie(s)`;
+
+        const emptyMessage = document.getElementById("emptyMessage");
+        if (emptyMessage) {
+            emptyMessage.style.display = visibleCount === 0 ? "block" : "none";
+        }
+    }
+
+    function clearFilters() {
+        document.getElementById("SearchString").value = "";
+        document.getElementById("Genre").value = "";
+        document.getElementById("MaxDuration").value = "";
+        document.getElementById("AgeRating").value = "";
+
+        filterMovies();
+    }
+
+    document.addEventListener("DOMContentLoaded", filterMovies);
+</script>

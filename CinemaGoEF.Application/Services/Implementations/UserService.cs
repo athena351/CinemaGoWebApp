@@ -164,6 +164,7 @@ public class UserService : IUserService
         return _mapper.Map<ICollection<UserDto>>(users);
     }
 
+    
     public async Task MakeAdmin(int userId)
     {
         User user = await _userRepository.GetUserById(userId);
@@ -171,6 +172,11 @@ public class UserService : IUserService
         if (user == null)
         {
             throw new InvalidOperationException("User not found.");
+        }
+
+        if (user.Role != USER_ROLE.Customer)
+        {
+            throw new InvalidOperationException("Only Customers can be promoted to Admin.");
         }
 
         user.Role = USER_ROLE.Admin;
@@ -198,6 +204,7 @@ public class UserService : IUserService
         await _userRepository.UpdateUser(user);
         await _unitOfWork.SaveChangesAsync();
     }
+
 
     public async Task AddBalance(int userId, decimal amount)
     {

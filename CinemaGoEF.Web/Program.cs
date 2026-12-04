@@ -1,16 +1,37 @@
-
 using CinemaGoEF.Application.Email;
 using CinemaGoEF.Application.Services.Implementations;
 using CinemaGoEF.Application.Services.Interfaces;
 using CinemaGoEF.Core.Interfaces;
 using CinemaGoEF.Infrastructure.Data;
 using CinemaGoEF.Infrastructure.Repositories;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using CinemaGoEF.Web.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Razor Pages
 builder.Services.AddRazorPages();
+
+// Authentication
+builder.Services.AddScoped<CustomCookieAuthenticationEvents>();
+
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/AccessDenied";
+        options.Cookie.Name = "CinemaGo.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.ExpireTimeSpan = TimeSpan.FromHours(2);
+        options.SlidingExpiration = true;
+
+        options.EventsType = typeof(CustomCookieAuthenticationEvents);
+    });
+
+builder.Services.AddAuthorization();
 
 // Database
 string connectionString = builder.Configuration
@@ -57,6 +78,8 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+// Authentication must come before Authorization
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapRazorPages();

@@ -1,0 +1,194 @@
+@page "{id:int}"
+@model CinemaGoEF.Web.Pages.Sessions.Delete
+
+@{
+    ViewData["Title"] = "Cancel Session";
+}
+
+<style>
+    body {
+        background: #08070D;
+        color: #F5F3F7;
+        font-family: Arial, sans-serif;
+    }
+
+    .delete-container {
+        max-width: 600px;
+        margin: 70px auto;
+        padding: 35px;
+        background: #171220;
+        border: 1px solid #49345F;
+        border-radius: 14px;
+    }
+
+    .delete-container h1 {
+        color: #D8B4FE;
+        font-size: 30px;
+        margin-bottom: 12px;
+    }
+
+    .delete-description {
+        color: #A99BB8;
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
+
+    .warning-box {
+        background: rgba(239, 68, 68, 0.10);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        line-height: 1.5;
+    }
+
+    .session-info {
+        background: #100D18;
+        border: 1px solid #382849;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #30223F;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        color: #A99BB8;
+    }
+
+    .info-value {
+        color: #E9D5FF;
+        font-weight: bold;
+        text-align: right;
+    }
+
+    .delete-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .cancel-button,
+    .back-button {
+        flex: 1;
+        padding: 13px;
+        border: none;
+        border-radius: 8px;
+        text-align: center;
+        text-decoration: none;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .cancel-button {
+        background: #7F1D1D;
+        color: white;
+    }
+
+    .cancel-button:hover {
+        background: #B91C1C;
+    }
+
+    .back-button {
+        background: #30223F;
+        color: #E9D5FF;
+    }
+
+    .back-button:hover {
+        background: #49345F;
+        color: white;
+    }
+
+    @@media (max-width: 600px) {
+        .delete-container {
+            margin: 25px 15px;
+            padding: 25px;
+        }
+
+        .delete-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="delete-container">
+
+    <h1>Cancel Session</h1>
+
+    <p class="delete-description">
+        Are you sure you want to cancel this movie session?
+    </p>
+
+    <div class="warning-box">
+        Warning: All bookings associated with this session will also be cancelled.
+        This action cannot be undone.
+    </div>
+
+    <div class="session-info">
+
+        <div class="info-row">
+            <span class="info-label">Session ID</span>
+            <span class="info-value">@Model.Session.Id</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Movie ID</span>
+            <span class="info-value">@Model.Session.MovieId</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Hall ID</span>
+            <span class="info-value">@Model.Session.HallId</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Start Time</span>
+            <span class="info-value">
+                @Model.Session.StartTime.ToString("dd MMM yyyy, HH:mm")
+            </span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Standard Price</span>
+            <span class="info-value">@Model.Session.StandardPrice GEL</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">VIP Price</span>
+            <span class="info-value">@Model.Session.VipPrice GEL</span>
+        </div>
+
+    </div>
+
+    <form method="post">
+
+        <div class="delete-buttons">
+
+            <button type="submit" class="cancel-button">
+                Yes, Cancel Session
+            </button>
+
+            <a asp-page="./Index"
+               asp-route-movieId="@Model.MovieId"
+               class="back-button">
+                Go Back
+            </a>
+
+        </div>
+
+    </form>
+
+</div>

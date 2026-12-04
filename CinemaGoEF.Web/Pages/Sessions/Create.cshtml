@@ -1,0 +1,214 @@
+@page
+@model CinemaGoEF.Web.Pages.Sessions.Create
+
+@{
+    ViewData["Title"] = "Create Session";
+}
+
+<style>
+    body {
+        background: #08070D;
+        color: #F5F3F7;
+        font-family: Arial, sans-serif;
+    }
+
+    .form-container {
+        max-width: 650px;
+        margin: 50px auto;
+        padding: 35px;
+        background: #171220;
+        border: 1px solid #30223F;
+        border-radius: 14px;
+    }
+
+    .form-container h1 {
+        color: #D8B4FE;
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    .form-description {
+        color: #A99BB8;
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 9px;
+        color: #E9D5FF;
+        font-weight: bold;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 13px;
+        background: #100D18;
+        border: 1px solid #49345F;
+        border-radius: 8px;
+        color: #F5F3F7;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #A855F7;
+        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+    }
+
+    .validation-summary {
+        color: #fca5a5;
+        margin-bottom: 20px;
+    }
+
+    .field-validation-error {
+        display: block;
+        color: #fca5a5;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    .form-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .submit-button,
+    .back-button {
+        flex: 1;
+        padding: 13px;
+        border: none;
+        border-radius: 8px;
+        text-align: center;
+        text-decoration: none;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .submit-button {
+        background: #9333EA;
+        color: white;
+    }
+
+    .submit-button:hover {
+        background: #A855F7;
+    }
+
+    .back-button {
+        background: #30223F;
+        color: #E9D5FF;
+    }
+
+    .back-button:hover {
+        background: #49345F;
+        color: white;
+    }
+
+    @@media (max-width: 600px) {
+        .form-container {
+            margin: 20px 15px;
+            padding: 25px;
+        }
+
+        .form-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="form-container">
+
+    <h1>Create Session</h1>
+    <p class="form-description">
+        Schedule a new movie session.
+    </p>
+
+    <form method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="validation-summary">
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.MovieId">Movie</label>
+
+            <select asp-for="Input.MovieId" asp-items="Model.Movies">
+                <option value="">Select a movie</option>
+            </select>
+
+            <span asp-validation-for="Input.MovieId"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.HallId">Hall</label>
+
+            <select asp-for="Input.HallId" asp-items="Model.Halls">
+                <option value="">Select a hall</option>
+            </select>
+
+            <span asp-validation-for="Input.HallId"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.StartTime">Start Time</label>
+
+            <input asp-for="Input.StartTime"
+                   type="datetime-local"
+                   asp-format="{0:yyyy-MM-ddTHH:mm}" />
+
+            <span asp-validation-for="Input.StartTime"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.StandardPrice">Standard Ticket Price (GEL)</label>
+
+            <input asp-for="Input.StandardPrice"
+                   type="number"
+                   min="0.01"
+                   step="0.01"
+                   placeholder="Enter standard ticket price" />
+
+            <span asp-validation-for="Input.StandardPrice"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.VipPrice">VIP Ticket Price (GEL)</label>
+
+            <input asp-for="Input.VipPrice"
+                   type="number"
+                   min="0.01"
+                   step="0.01"
+                   placeholder="Enter VIP ticket price" />
+
+            <span asp-validation-for="Input.VipPrice"></span>
+        </div>
+
+        <div class="form-buttons">
+
+            <button type="submit" class="submit-button">
+                Create Session
+            </button>
+
+            <a asp-page="./Index"
+               asp-route-movieId="@Request.Query["movieId"]"
+               class="back-button">
+                Back
+            </a>
+
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

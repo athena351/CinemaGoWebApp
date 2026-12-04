@@ -1,0 +1,25 @@
+@page
+@model CinemaGoEF.Web.Pages.Account.LogoutModel
+
+@{
+    ViewData["Title"] = "Logout";
+}
+
+<div style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
+    <div style="background: #171220; border: 1px solid #30223F; border-radius: 15px; padding: 30px; text-align: center; color: #F5F3F7;">
+        <h2 style="color: #D8B4FE;">Logout</h2>
+        <p style="color: #A99BB8;">Are you sure you want to logout?</p>
+
+        <form method="post">
+            <button type="submit"
+                    style="background: #9333EA; color: white; border: none; padding: 12px 30px; border-radius: 8px; cursor: pointer;">
+                Yes, Logout
+            </button>
+
+            <a asp-page="/Index"
+               style="color: #C084FC; margin-left: 15px; text-decoration: none;">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>

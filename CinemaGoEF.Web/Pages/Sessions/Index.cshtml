@@ -1,4 +1,3 @@
-
 @page
 @model CinemaGoEF.Web.Pages.Sessions.Index
 
@@ -25,6 +24,14 @@
         padding-bottom: 20px;
     }
 
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
     .page-header h1 {
         font-size: 36px;
         font-weight: bold;
@@ -39,6 +46,32 @@
 
     .accent {
         color: #A855F7;
+    }
+
+    .add-session-button {
+        display: inline-block;
+        background: #9333EA;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .add-session-button:hover {
+        background: #A855F7;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .success-message {
+        background: rgba(34, 197, 94, 0.12);
+        border: 1px solid rgba(34, 197, 94, 0.35);
+        color: #86efac;
+        padding: 14px;
+        border-radius: 8px;
+        margin-bottom: 25px;
     }
 
     .sessions-grid {
@@ -56,7 +89,7 @@
     }
 
     .session-card:hover {
-        transform: translateY(-7px);
+        transform: translateY(-5px);
         border-color: #A855F7;
         box-shadow: 0 10px 30px rgba(168, 85, 247, 0.15);
     }
@@ -76,13 +109,19 @@
         color: #F5F3F7;
     }
 
+    .session-info {
+        color: #D8CDE3;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
     .session-time {
         background-color: #100D18;
         border: 1px solid #382849;
         padding: 12px;
         border-radius: 8px;
         color: #E4D8F0;
-        margin-bottom: 20px;
+        margin: 18px 0;
         font-size: 14px;
     }
 
@@ -126,16 +165,77 @@
         margin-top: 20px;
         padding-top: 15px;
         border-top: 1px solid #30223f;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
     }
 
     .session-tag {
         display: inline-block;
         background-color: rgba(168, 85, 247, 0.12);
-        color: #C084FC;
+        color: #24b847;
         border: 1px solid rgba(168, 85, 247, 0.25);
         padding: 6px 12px;
         border-radius: 20px;
         font-size: 12px;
+    }
+
+    .cancelled-tag {
+        background: rgba(239, 68, 68, 0.12);
+        color: #fca5a5;
+        border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .completed-tag {
+        background: rgba(107, 114, 128, 0.15);
+        color: #FFD20F;
+        border-color: rgba(107, 114, 128, 0.35);
+    }
+
+    .session-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 18px;
+    }
+
+    .action-button {
+        flex: 1;
+        text-align: center;
+        padding: 10px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .edit-button {
+        background: #382849;
+        color: #E9D5FF;
+    }
+
+    .edit-button:hover {
+        background: #49345F;
+        color: white;
+    }
+
+    .cancel-button {
+        background: #7F1D1D;
+        color: white;
+    }
+
+    .cancel-button:hover {
+        background: #B91C1C;
+    }
+
+    .cancelled-info {
+        color: #fca5a5;
+        font-size: 13px;
+        margin-top: 15px;
     }
 
     .empty-message {
@@ -150,10 +250,6 @@
     .empty-message h2 {
         color: #D8B4FE;
         margin-bottom: 12px;
-    }
-
-    .empty-message p {
-        color: #A99BB8;
     }
 
     @@media (max-width: 600px) {
@@ -171,12 +267,31 @@
 <div class="sessions-container">
 
     <div class="page-header">
-        <h1>
-            <span class="accent">Cinema</span>Go
-            @(Model.MovieId.HasValue ? "Movie Sessions" : "All Sessions")
-        </h1>
-        <p>Check available movie sessions and ticket prices.</p>
+        <div class="header-top">
+            <h1>
+                <span class="accent">Cinema</span>Go
+                @(Model.MovieId.HasValue ? "Movie Sessions" : "All Sessions")
+            </h1>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-page="./Create"
+                   asp-route-movieId="@Model.MovieId"
+                   class="add-session-button">
+                    + Add New Session
+                </a>
+            }
+        </div>
+
+        <p>Check and manage movie sessions and ticket prices.</p>
     </div>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="success-message">
+            @Model.Message
+        </div>
+    }
 
     @if (Model.Sessions.Any())
     {
@@ -196,6 +311,10 @@
 
                     <div class="session-movie">
                         Movie ID: @session.MovieId
+                    </div>
+
+                    <div class="session-info">
+                        <strong>Hall ID:</strong> @session.HallId
                     </div>
 
                     <div class="session-time">
@@ -224,8 +343,55 @@
                     </div>
 
                     <div class="session-footer">
-                        <span class="session-tag">Movie Session</span>
+                        @if (session.Status.ToString() == "Cancelled")
+                        {
+                            <span class="session-tag cancelled-tag">Cancelled</span>
+                        }
+                        else if (session.StartTime <= DateTime.Now)
+                        {
+                            <span class="session-tag completed-tag">Completed</span>
+                        }
+                        else
+                        {
+                            <span class="session-tag">Active</span>
+                        }
                     </div>
+
+                    @if (session.Status.ToString() == "Active" && session.StartTime > DateTime.Now)
+                    {
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="session-actions">
+
+                                <a asp-page="./Edit"
+                                   asp-route-id="@session.Id"
+                                   asp-route-movieId="@Model.MovieId"
+                                   class="action-button edit-button">
+                                    Edit
+                                </a>
+
+                                <form method="post"
+                                      asp-page-handler="Cancel"
+                                      onsubmit="return confirm('Are you sure you want to cancel this session?');"
+                                      style="flex: 1;">
+
+                                    <input type="hidden" name="id" value="@session.Id" />
+                                    <input type="hidden" name="movieId" value="@Model.MovieId" />
+
+                                    <button type="submit"
+                                            class="action-button cancel-button"
+                                            style="width: 100%;">
+                                        Cancel
+                                    </button>
+                                </form>
+
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="cancelled-info">This session is no longer available.</div>
+                    }
 
                 </div>
 

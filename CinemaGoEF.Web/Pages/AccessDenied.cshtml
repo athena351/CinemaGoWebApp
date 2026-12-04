@@ -1,0 +1,26 @@
+@page
+
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div style="background: #08070D; min-height: 80vh; display: flex; justify-content: center; align-items: center; padding: 30px; color: #F5F3F7;">
+
+    <div style="background: #171220; border: 1px solid #49345F; border-radius: 16px; padding: 45px 35px; max-width: 550px; width: 100%; text-align: center;">
+
+        <h1 style="color: #C084FC; font-size: 38px;">
+            Access Denied
+        </h1>
+
+        <p style="color: #A99BB8; margin-top: 20px; line-height: 1.7;">
+            You do not have permission to access this page.
+        </p>
+
+        <a asp-page="/Index"
+           style="display: inline-block; background: #9333EA; color: white; padding: 12px 25px; border-radius: 8px; text-decoration: none; margin-top: 20px;">
+            Back to Home
+        </a>
+
+    </div>
+
+</div>

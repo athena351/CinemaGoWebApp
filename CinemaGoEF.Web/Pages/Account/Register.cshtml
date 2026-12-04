@@ -1,0 +1,182 @@
+@page
+@model CinemaGoEF.Web.Pages.Account.RegisterModel
+
+@{
+    ViewData["Title"] = "Sign Up";
+}
+
+<style>
+    body {
+        background: #08070D;
+        color: #F5F3F7;
+        font-family: Arial, sans-serif;
+    }
+
+    .register-container {
+        min-height: 80vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 30px 15px;
+    }
+
+    .register-card {
+        width: 100%;
+        max-width: 440px;
+        background: #171220;
+        border: 1px solid #30223F;
+        border-radius: 18px;
+        padding: 35px;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    .register-card h1 {
+        text-align: center;
+        color: #D8B4FE;
+        margin-bottom: 10px;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #A99BB8;
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #D8B4FE;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 13px;
+        background: #100D18;
+        border: 1px solid #49345F;
+        border-radius: 9px;
+        color: white;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        border-color: #A855F7;
+    }
+
+    .register-button {
+        width: 100%;
+        padding: 13px;
+        background: #9333EA;
+        color: white;
+        border: none;
+        border-radius: 9px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-top: 8px;
+    }
+
+    .register-button:hover {
+        background: #A855F7;
+    }
+
+    .error-message {
+        color: #F87171;
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    .validation-message {
+        color: #F87171;
+        font-size: 12px;
+        margin-top: 5px;
+        display: block;
+    }
+
+    .login-link {
+        text-align: center;
+        margin-top: 22px;
+        color: #A99BB8;
+    }
+
+    .login-link a {
+        color: #C084FC;
+        text-decoration: none;
+    }
+
+    .login-link a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="register-container">
+    <div class="register-card">
+        <h1>Create Account</h1>
+        <p class="subtitle">Join CinemaGo and discover movies</p>
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="error-message">
+                @Model.ErrorMessage
+            </div>
+        }
+
+        <form method="post">
+            <div class="form-group">
+                <label asp-for="Username">Username</label>
+                <input asp-for="Username"
+                       class="form-control"
+                       placeholder="Choose a username" />
+                <span asp-validation-for="Username"
+                      class="validation-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email">Email</label>
+                <input asp-for="Email"
+                       type="email"
+                       class="form-control"
+                       placeholder="Enter your email" />
+                <span asp-validation-for="Email"
+                      class="validation-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password">Password</label>
+                <input asp-for="Password"
+                       type="password"
+                       class="form-control"
+                       placeholder="Create a password" />
+                <span asp-validation-for="Password"
+                      class="validation-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ConfirmPassword">Confirm Password</label>
+                <input asp-for="ConfirmPassword"
+                       type="password"
+                       class="form-control"
+                       placeholder="Confirm your password" />
+                <span asp-validation-for="ConfirmPassword"
+                      class="validation-message"></span>
+            </div>
+
+            <button type="submit" class="register-button">
+                Create Account
+            </button>
+        </form>
+
+        <div class="login-link">
+            Already have an account?
+            <a asp-page="/Account/Login">Login</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

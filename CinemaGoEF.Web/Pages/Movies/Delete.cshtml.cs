@@ -2,9 +2,11 @@ using CinemaGoEF.Application.Services.Interfaces;
 using CinemaGoEF.Core.Models.DTOs.MovieDTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CinemaGoEF.Web.Pages.Movies;
 
+[Authorize(Roles = "Admin,SuperUser")]
 public class Delete : PageModel
 {
     private readonly IMovieService _movieService;

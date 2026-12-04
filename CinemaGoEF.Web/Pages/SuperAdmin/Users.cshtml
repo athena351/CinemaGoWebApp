@@ -1,0 +1,100 @@
+@page
+@using CinemaGoEF.Core.Enums
+@model CinemaGoEF.Web.Pages.SuperAdmin.UsersModel
+
+@{
+    ViewData["Title"] = "Users Management";
+}
+
+<div style="background: #08070D; min-height: 80vh; padding: 40px 20px; color: #F5F3F7;">
+
+    <h1 style="color: #C084FC; text-align: center;">
+        Users Management
+    </h1>
+
+    <p style="color: #A99BB8; text-align: center; margin-bottom: 30px;">
+        Manage users and their administrative privileges.
+    </p>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <p style="color: #86EFAC; text-align: center;">
+            @TempData["SuccessMessage"]
+        </p>
+    }
+
+    <div style="max-width: 1000px; margin: auto; overflow-x: auto;">
+
+        <table style="width: 100%; border-collapse: collapse; background: #171220; border-radius: 12px; overflow: hidden;">
+
+            <thead>
+                <tr style="background: #21172D; color: #D8B4FE;">
+                    <th style="padding: 16px; text-align: left;">ID</th>
+                    <th style="padding: 16px; text-align: left;">Username</th>
+                    <th style="padding: 16px; text-align: left;">Email</th>
+                    <th style="padding: 16px; text-align: left;">Role</th>
+                    <th style="padding: 16px; text-align: center;">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr style="border-top: 1px solid #30223F;">
+
+                        <td style="padding: 16px;">@user.Id</td>
+
+                        <td style="padding: 16px;">@user.Username</td>
+
+                        <td style="padding: 16px;">@user.Email</td>
+
+                        <td style="padding: 16px; color: #C084FC;">
+                            @if (user.Role == USER_ROLE.SuperUser)
+                            {
+                                <span>Super Admin</span>
+                            }
+                            else
+                            {
+                                <span>@user.Role</span>
+                            }
+                        </td>
+
+                        <td style="padding: 16px; text-align: center;">
+
+                            @if (user.Role == USER_ROLE.Customer)
+                            {
+                                <form method="post" asp-page-handler="MakeAdmin">
+                                    <input type="hidden" name="userId" value="@user.Id" />
+
+                                    <button type="submit"
+                                            style="background: #9333EA; color: white; border: none; padding: 9px 15px; border-radius: 7px; cursor: pointer;">
+                                        Make Admin
+                                    </button>
+                                </form>
+                            }
+                            else if (user.Role == USER_ROLE.Admin)
+                            {
+                                <form method="post" asp-page-handler="RemoveAdmin">
+                                    <input type="hidden" name="userId" value="@user.Id" />
+
+                                    <button type="submit"
+                                            style="background: #7F1D1D; color: white; border: none; padding: 9px 15px; border-radius: 7px; cursor: pointer;">
+                                        Remove Admin
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span style="color: #A99BB8;">No actions</span>
+                            }
+
+                        </td>
+
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+
+    </div>
+</div>

@@ -1,0 +1,39 @@
+@page
+@model CinemaGoEF.Web.Pages.Admin.DashboardModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div style="background: #08070D; min-height: 80vh; padding: 50px 20px; color: #F5F3F7; text-align: center;">
+
+    <h1 style="color: #C084FC;">Welcome, Admin!</h1>
+
+    <p style="color: #A99BB8; margin-top: 15px;">
+        Hello, @User.Identity?.Name!
+    </p>
+
+    <div style="background: #171220; border: 1px solid #49345F; border-radius: 15px; padding: 30px; max-width: 650px; margin: 35px auto;">
+
+        <h2 style="color: #D8B4FE;">Admin Dashboard</h2>
+
+        <p style="color: #A99BB8; margin-top: 15px;">
+            Manage movies, sessions and cinema content.
+        </p>
+
+        <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 25px;">
+
+            <a asp-page="/Movies/Index"
+               style="background: #9333EA; color: white; padding: 12px 25px; border-radius: 8px; text-decoration: none;">
+                Manage Movies
+            </a>
+
+            <a asp-page="/Sessions/Index"
+               style="background: #9333EA; color: white; padding: 12px 25px; border-radius: 8px; text-decoration: none;">
+                Manage Sessions
+            </a>
+
+        </div>
+
+    </div>
+</div>
